@@ -292,3 +292,6 @@ def main():
             }], "video_id")
 
             log.exception("Video failed: %s", video["video_id"])
+
+if __name__ == "__main__":
+    main()
