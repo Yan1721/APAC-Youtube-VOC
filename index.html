@@ -153,16 +153,206 @@ function translateDemoComment(x){const translations={
 'UgxDemoAU004':'AMS 让日常项目中的多色打印变得容易得多。',
 'UgxDemoKR005':'与前代产品相比，一些实用功能似乎有所缺失。',
 'UgxDemoJP006':'调平很稳定，对初学者来说似乎也很容易上手。'};return translations[x.commentId]||'（演示数据暂未配置中文翻译）';}
-function renderCountry(){const c=document.getElementById('countrySelect').value;const channelFilter=document.getElementById('countryChannelFilter').value;let allCountryChannels=c==='all'?Object.values(channelCountries).flat():channelCountries[c];let channels=channelFilter==='all'?allCountryChannels:allCountryChannels.filter(x=>x===channelFilter);let rows=comments.filter(x=>(c==='all'||x.country===c)&&(channelFilter==='all'||x.channel===channelFilter));const factor=channelFilter==='all'?1:0.42;const total=c==='all'?12486:(Number(countryData[c].count.replace(',','')));document.getElementById('countryCommentCount').textContent=channelFilter==='all'?total.toLocaleString():Math.round(total*factor).toLocaleString();document.getElementById('countryChannelCount').textContent=channels.length;document.getElementById('countryGrowth').textContent=c==='all'?'↑ 14.8%':countryData[c].growth;document.getElementById('countryChannelHint').textContent=`当前显示 ${channels.length} 个频道`;
-const cf=document.getElementById('countryChannelFilter');const old=cf.value;cf.innerHTML='<option value="all">全部本土频道</option>'+allCountryChannels.map(n=>`<option>${n}</option>`).join('');if(allCountryChannels.includes(old))cf.value=old;else cf.value='all';
-const channelRows=channels.map(n=>{let m=channelMeta[n]||['https://www.youtube.com/results?search_query='+encodeURIComponent(n), '—'];return `<tr><td><b>${n}</b></td><td><a href="${m[0]}" target="_blank">打开频道 ↗</a></td><td>${m[1]}</td></tr>`}).join('');document.getElementById('countryChannelRows').innerHTML=channelRows||'<tr><td colspan="3">暂无频道</td></tr>';
-const scale=channelFilter==='all'?1:.42;let trend=c==='all'?[510,580,545,690,720,680,840,790,910,980,1130,1268]:[120,135,128,150,165,160,175,190,205,220,235,250];makeChart('countryTrend',{type:'line',data:{labels:weekLabels,datasets:[{label:'评论量',data:trend.map(v=>Math.round(v*scale)),borderColor:'#5d83ed',backgroundColor:'#5d83ed18',fill:true,tension:.35,pointRadius:2,borderWidth:2}]},options:base});
-const brandCounts=[['Creality',c==='all'?4820:Math.round(total*.39)],['Bambu Lab',c==='all'?3960:Math.round(total*.31)],['Anycubic',c==='all'?1860:Math.round(total*.16)],['Elegoo',c==='all'?1240:Math.round(total*.09)],['Snapmaker',c==='all'?606:Math.round(total*.05)]].map(x=>[x[0],Math.round(x[1]*scale)]);renderBarList('countryBrandBars',brandCounts);
-const prod=(c==='all'?[['H3C',1286],['P3C',1042],['K3',896],['P2S',790],['A1',820],['i7',512]]:countryData[c].products).map(x=>[x[0],Math.round(x[1]*scale)]);renderBarList('countryProductBars',prod);
-const topicNames=c==='all'?['多色打印与耗材管理','新品价格与功能配置','打印质量与软件设置']:(countryData[c]?.topics||[]).slice(0,3);
-const topicRows=rows.length?rows:comments.filter(x=>c==='all'||x.country===c);
-const topicHtml=topicNames.slice(0,3).map((name,i)=>{let matches=topicRows.filter(x=>{const key=(name+' '+x.product+' '+x.text).toLowerCase();if(name.includes('多色')||name.includes('耗材'))return /p3c|a1|multicolor|filament|ams/.test(key);if(name.includes('价格')||name.includes('功能'))return /h3c|price|feature|价格/.test(key);return /k3|quality|slicer|level|打印|软件/.test(key);});if(!matches.length)matches=topicRows.slice(i*2,i*2+2);matches=matches.slice(0,2);return `<div class="evidence-group"><h4>${i+1}. ${name}</h4><div class="muted" style="font-size:10px;margin:0 0 7px">评论摘取：</div>${matches.length?matches.map(x=>`<div class="topic-comment">${x.text}<div class="translation">中文翻译：${translateDemoComment(x)}<br>评论 ID：${x.commentId} · <a href="${x.videoUrl}" target="_blank" rel="noopener">关联视频：${x.video} ↗</a></div></div>`).join(''):'<div class="topic-comment muted">当前筛选下暂无对应评论原文。</div>'}</div>`}).join('');document.getElementById('countryTopics').innerHTML=topicHtml;
-const fbRaw=(c==='all'?Object.entries(countryData).flatMap(([k,v])=>v.feedback.map(x=>[k,...x])):(countryData[c]?.feedback||[]).map(x=>[c,...x]));const seenProducts=new Set();const fb=fbRaw.filter(x=>{if(seenProducts.has(x[1]))return false;seenProducts.add(x[1]);return true}).slice(0,5);document.getElementById('countryFeedback').innerHTML=fb.map(x=>`<div class="feedback"><b>${x[0]} · ${x[1]}</b><p><span class="positive sent">正面</span> ${x[2].replace(/^正面：?/,'')}</p><p><span class="negative sent">负面</span> ${x[3].replace(/^负面：?/,'')}</p><span class="link" onclick="showEvidence('${x[0]} · ${x[1]} 原文证据')">追溯评论原文 →</span></div>`).join('')||'<div class="muted">当前筛选下暂无可展示的产品长期反馈。</div>';}
+
+function renderCountry() {
+  const countrySelect = document.getElementById('countrySelect');
+  const channelSelect = document.getElementById('countryChannelFilter');
+
+  if (!countrySelect || !channelSelect) return;
+
+  const channelsData = window.__channelRows || [];
+  const commentsData = liveComments || [];
+
+  // 生成真实国家列表
+  const countries = [...new Set([
+    ...commentsData.map(x => x.country),
+    ...channelsData.map(x => x.country)
+  ].filter(Boolean))].sort();
+
+  // 更新国家下拉框
+  const oldCountry = countrySelect.value;
+
+  countrySelect.innerHTML =
+    '<option value="all">全部国家</option>' +
+    countries.map(x =>
+      `<option value="${channelEscape(x)}">${channelEscape(x)}</option>`
+    ).join('');
+
+  countrySelect.value = countries.includes(oldCountry)
+    ? oldCountry
+    : 'all';
+
+  const c = countrySelect.value;
+
+  // 获取当前国家的评论
+  const countryComments = commentsData.filter(x =>
+    c === 'all' || x.country === c
+  );
+
+  // 获取当前国家启用中的频道
+  const allCountryChannels = channelsData.filter(x =>
+    x.is_active !== false &&
+    (c === 'all' || x.country === c)
+  );
+
+  // 更新频道筛选框
+  const oldChannel = channelSelect.value;
+
+  const channelNames = [...new Set(
+    allCountryChannels.map(x => x.channel_name).filter(Boolean)
+  )].sort();
+
+  channelSelect.innerHTML =
+    '<option value="all">全部本土频道</option>' +
+    channelNames.map(x =>
+      `<option value="${channelEscape(x)}">${channelEscape(x)}</option>`
+    ).join('');
+
+  channelSelect.value = channelNames.includes(oldChannel)
+    ? oldChannel
+    : 'all';
+
+  const channelFilter = channelSelect.value;
+
+  // 根据频道筛选评论
+  const rows = countryComments.filter(x =>
+    channelFilter === 'all' || x.channel === channelFilter
+  );
+
+  const channels = channelFilter === 'all'
+    ? allCountryChannels
+    : allCountryChannels.filter(x => x.channel_name === channelFilter);
+
+  // 1. 评论总量
+  document.getElementById('countryCommentCount').textContent =
+    rows.length.toLocaleString();
+
+  // 2. 频道数量
+  document.getElementById('countryChannelCount').textContent =
+    channels.length;
+
+  document.getElementById('countryChannelHint').textContent =
+    `当前显示 ${channels.length} 个频道`;
+
+  // 3. 最近7天评论增长率
+  const now = new Date();
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(now.getDate() - 7);
+
+  const fourteenDaysAgo = new Date(now);
+  fourteenDaysAgo.setDate(now.getDate() - 14);
+
+  const recentCount = rows.filter(x => {
+    const d = new Date(x.date);
+    return d >= sevenDaysAgo && d <= now;
+  }).length;
+
+  const previousCount = rows.filter(x => {
+    const d = new Date(x.date);
+    return d >= fourteenDaysAgo && d < sevenDaysAgo;
+  }).length;
+
+  let growthText = '—';
+
+  if (previousCount > 0) {
+    const growth = (recentCount - previousCount) / previousCount * 100;
+    growthText = `${growth >= 0 ? '↑' : '↓'} ${Math.abs(growth).toFixed(1)}%`;
+  } else if (recentCount > 0) {
+    growthText = '新增评论';
+  }
+
+  document.getElementById('countryGrowth').textContent = growthText;
+
+  // 4. 真实频道列表
+  const channelHtml = channels.map(ch => {
+    const name = ch.channel_name || ch.channel_id;
+    const meta = channelMeta[name];
+
+    const url = meta
+      ? meta[0]
+      : `https://www.youtube.com/channel/${encodeURIComponent(ch.channel_id)}`;
+
+    const followers = meta ? meta[1] : '—';
+
+    return `
+      <tr>
+        <td><b>${channelEscape(name)}</b></td>
+        <td>
+          <a href="${channelEscape(url)}" target="_blank" rel="noopener">
+            打开频道 ↗
+          </a>
+        </td>
+        <td>${channelEscape(followers)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('countryChannelRows').innerHTML =
+    channelHtml || '<tr><td colspan="3">暂无频道</td></tr>';
+
+  // 5. 最近12周真实评论趋势
+  const weekStarts = [];
+  const today = new Date();
+
+  const currentWeek = new Date(today);
+  const day = currentWeek.getDay();
+  currentWeek.setDate(currentWeek.getDate() - (day === 0 ? 6 : day - 1));
+  currentWeek.setHours(0, 0, 0, 0);
+
+  for (let i = 11; i >= 0; i--) {
+    const start = new Date(currentWeek);
+    start.setDate(start.getDate() - i * 7);
+    weekStarts.push(start);
+  }
+
+  const trend = weekStarts.map(start => {
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+
+    return rows.filter(x => {
+      const d = new Date(x.date);
+      return d >= start && d < end;
+    }).length;
+  });
+
+  const labels = weekStarts.map(d =>
+    `${d.getMonth() + 1}/${d.getDate()}`
+  );
+
+  makeChart('countryTrend', {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: '评论量',
+        data: trend,
+        borderColor: '#5d83ed',
+        backgroundColor: '#5d83ed18',
+        fill: true,
+        tension: .35,
+        pointRadius: 2,
+        borderWidth: 2
+      }]
+    },
+    options: base
+  });
+
+  // 6. 品牌分析：等待品牌识别
+  document.getElementById('countryBrandBars').innerHTML =
+    '<div class="muted">待完成评论品牌识别，暂不展示统计结果。</div>';
+
+  // 7. 产品分析：等待产品识别
+  document.getElementById('countryProductBars').innerHTML =
+    '<div class="muted">待完成评论产品识别，暂不展示统计结果。</div>';
+
+  // 8. 主题分析：暂不使用演示洞察
+  document.getElementById('countryTopics').innerHTML =
+    '<div class="muted">待完成真实评论主题分析。</div>';
+
+  // 9. 长期反馈：暂不使用演示内容
+  document.getElementById('countryFeedback').innerHTML =
+    '<div class="muted">待完成真实评论分析后展示。</div>';
+}
 function renderBarList(id,arr){const sorted=[...arr].sort((a,b)=>b[1]-a[1]),max=sorted[0]?.[1]||1,total=sorted.reduce((s,x)=>s+x[1],0)||1;document.getElementById(id).innerHTML=sorted.map(x=>`<div class="barrow" style="grid-template-columns:95px 1fr 105px"><span>${x[0]}</span><div class="track"><div class="fill" style="width:${x[1]/max*100}%"></div></div><span class="data-label">${x[1].toLocaleString()} · ${(x[1]/total*100).toFixed(1)}%</span></div>`).join('');}
 const brandStats=[['Creality',4820,'↑ 16.2%'],['Bambu Lab',3960,'↑ 11.8%'],['Elegoo',1240,'↑ 8.6%'],['Anycubic',1860,'↑ 13.1%'],['Snapmaker',606,'↑ 6.4%']];
 function renderBrand(){const c=document.getElementById('brandCountry').value,scale=c==='all'?1:(countryLabels.indexOf(c)+3)/20;const brandClass={'Creality':'creality','Bambu Lab':'bambu','Elegoo':'elegoo','Anycubic':'anycubic','Snapmaker':'snapmaker'};document.getElementById('brandKpis').innerHTML=brandStats.map(x=>`<div class="card brand-kpi ${brandClass[x[0]]}"><div class="kpi-top">${x[0]} 讨论量</div><div class="kpi-value">${Math.round(Number(x[1])*scale).toLocaleString()}</div><div class="kpi-foot"><span>${x[2]}</span> 较上一周期</div></div>`).join('');const labels=['Creality','Bambu Lab','Elegoo','Anycubic','Snapmaker'],colors=['#9ac9aa','#236b48','#e69a45','#8798a8','#222222'];const trendVals=[[190,220,210,280,300,285,350,330,390,420,470,510],[160,175,180,210,230,220,270,260,300,320,350,390],[50,60,58,70,75,72,85,82,90,100,110,125],[80,90,85,110,100,120,130,125,140,155,160,180],[20,24,25,28,30,31,35,38,42,45,48,52]];makeChart('brandTrend',{type:'line',data:{labels:weekLabels,datasets:labels.map((n,i)=>({label:n,data:trendVals[i].map(v=>Math.round(v*scale)),borderColor:colors[i],backgroundColor:colors[i],tension:.35,borderWidth:2,pointRadius:3,pointHoverRadius:6}))},options:{...base,plugins:{...base.plugins,datalabels:{display:false},tooltip:{enabled:true,mode:'nearest',intersect:false}}}});const selected=document.getElementById('brandSentimentFilter').value,idx=selected==='all'?-1:labels.indexOf(selected);let sentiment=idx<0?[62,25,13]:[[58,28,14],[66,22,12],[61,27,12],[55,29,16],[52,31,17]][idx];makeChart('sentiment',{type:'doughnut',data:{labels:['正面','中性/其他','负面'],datasets:[{data:sentiment,backgroundColor:['#55b69b','#aab5c5','#e47f91'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,font:{size:10},color:'#78869a'}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw}%`}},datalabels:{color:'#fff',font:{weight:'bold',size:11},formatter:v=>v+'%'}}}});const n=c==='all'?20:channelCountries[c].length,ct=c==='all'?12486:Number(countryData[c].count.replace(',',''));document.getElementById('brandSourceNote').textContent=`数据来源：${c==='all'?'全部国家':c} · ${n} 个频道 · ${ct.toLocaleString()} 条评论（时间范围：2026.11.01—2026.12.27）${selected==='all'?'':' · 情感筛选品牌：'+selected}`;}
@@ -253,6 +443,7 @@ async function loadRealComments() {
   console.log('Supabase真实评论读取成功：', liveComments.length);
 
   renderComments();
+  renderCountry();
 }
 
 let channelSession = null;
@@ -421,7 +612,7 @@ async function adminLogout() {
 async function loadChannels() {
   const { data, error } = await sbClient
     .from('channels')
-    .select('channel_id,country,is_active')
+    .select('channel_id,channel_name,country,is_active')
     .order('country', { ascending: true });
 
   if (error) {
@@ -432,6 +623,7 @@ async function loadChannels() {
   }
 
   channelRows = data || [];
+  window.__channelRows = channelRows;
 
   document.getElementById('channel-count').textContent =
     `共 ${channelRows.length} 个频道`;
