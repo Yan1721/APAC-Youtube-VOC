@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>VOC Intelligence | APAC 3D Printing</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f5f7fb;--panel:#fff;--line:#e8edf4;--text:#182230;--muted:#718096;--blue:#4778ee;--blue2:#eaf0ff;--green:#159b72;--orange:#e59a37;--red:#dc6671;--shadow:0 4px 18px rgba(30,55,90,.045)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif}.app{display:flex;min-height:100vh}.sidebar{width:238px;background:#fff;border-right:1px solid var(--line);padding:24px 15px;position:fixed;inset:0 auto 0 0;z-index:3}.brand{display:flex;gap:11px;align-items:center;padding:0 10px 27px}.logo{width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,#5485f4,#7c68e8);display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}.brand b{font-size:15px;letter-spacing:-.3px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:1px}.navlabel{font-size:10px;color:#9aa6b6;font-weight:700;letter-spacing:1.1px;padding:12px 12px 7px}.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;color:#637083;margin:3px 0;cursor:pointer;font-weight:550}.nav:hover,.nav.active{background:var(--blue2);color:var(--blue)}.nav .ico{width:17px;text-align:center;font-size:16px}.sidefoot{position:absolute;bottom:22px;left:24px;right:24px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:11px}.main{margin-left:238px;width:calc(100% - 238px);padding:27px 34px 50px;max-width:1600px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.crumb{color:var(--muted);font-size:12px}.topright{display:flex;gap:10px;align-items:center}.pill{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 11px;color:#536174;font-size:12px}.demo{background:#fff7e8;border:1px solid #f6e4c1;color:#b47a24;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:700}.avatar{width:31px;height:31px;border-radius:50%;background:#e8edff;color:#5574cf;display:grid;place-items:center;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}.heading h1{font-size:25px;letter-spacing:-.7px;margin:0 0 5px}.heading p{margin:0;color:var(--muted);font-size:12px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters select,.filters input{background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:8px;color:#435166;font-size:12px;outline:none}.grid{display:grid;gap:15px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:17px}.kpi-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.kpi-icon{width:29px;height:29px;background:#f0f4ff;color:var(--blue);border-radius:8px;display:grid;place-items:center}.kpi-value{font-size:27px;font-weight:750;letter-spacing:-.8px;margin:9px 0 3px}.kpi-foot{font-size:11px;color:var(--muted)}.up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}.charts{grid-template-columns:1.65fr 1fr;margin-bottom:15px}.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.card-title b{font-size:13px}.card-title span{font-size:11px;color:var(--muted)}.chartbox{height:235px;position:relative}.lower{grid-template-columns:1.05fr 1fr 1fr}.barrow{display:grid;grid-template-columns:75px 1fr 35px;gap:9px;align-items:center;margin:15px 0;font-size:11px;color:#637083}.track{height:7px;background:#f0f2f6;border-radius:10px;overflow:hidden}.fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#5d86f2,#8da8fb)}.topic{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f2f6;font-size:12px}.topic:last-child{border:0}.topic em{font-style:normal;color:var(--muted);font-size:11px}.insight{padding:12px;border:1px solid #edf0f5;border-radius:9px;margin:10px 0}.insight strong{font-size:12px}.insight p{font-size:11px;color:#68768a;margin:6px 0 8px}.tags{display:flex;gap:5px;flex-wrap:wrap}.tag{font-size:10px;padding:3px 7px;background:#f2f5fa;border-radius:5px;color:#69788c}.link{font-size:11px;color:var(--blue);cursor:pointer}.page{display:none}.page.active{display:block}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:720px}.table th{text-align:left;color:#8a96a7;font-size:10px;font-weight:650;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}.table td{padding:12px 9px;border-bottom:1px solid #f0f2f6;font-size:11px;vertical-align:top}.muted{color:var(--muted)}.sent{padding:3px 7px;border-radius:5px;font-size:10px}.positive{background:#e8f7f1;color:#16845f}.neutral{background:#f0f3f7;color:#6c7888}.negative{background:#fff0f0;color:#c65e68}.countrygrid{grid-template-columns:repeat(3,1fr)}.country{padding:15px;border:1px solid var(--line);border-radius:10px}.country b{font-size:13px}.country .num{font-size:22px;font-weight:750;margin:7px 0 2px}.country small{color:var(--muted)}.productgrid{grid-template-columns:repeat(3,1fr)}.product{border:1px solid var(--line);border-radius:10px;padding:14px}.product h3{font-size:14px;margin:0}.product .sub{font-size:10px;color:var(--muted)}.product .big{font-size:23px;font-weight:750;margin:12px 0 2px}.progress{height:6px;background:#eff2f6;border-radius:10px;margin:9px 0}.progress i{display:block;height:100%;background:#6689ef;border-radius:10px}.settingsgrid{grid-template-columns:1fr 1fr}.status{display:inline-flex;gap:5px;align-items:center;color:var(--green);font-size:11px}.dot{width:6px;height:6px;border-radius:50%;background:#20aa7b}.timeline{border-left:2px solid #e9eef7;margin:10px 0 5px 6px;padding-left:17px}.event{position:relative;margin:0 0 18px}.event:before{content:'';position:absolute;width:8px;height:8px;background:#6d8ff0;border-radius:50%;left:-22px;top:5px}.event b{font-size:12px}.event p{font-size:11px;color:var(--muted);margin:4px 0}.btn{border:0;background:var(--blue);color:#fff;padding:9px 13px;border-radius:8px;font-size:11px;font-weight:650;cursor:pointer}.btn.secondary{background:#f1f4fa;color:#536174}.modalbg{display:none;position:fixed;inset:0;background:#17243b66;z-index:8;align-items:center;justify-content:center;padding:20px}.modalbg.show{display:flex}.modal{background:#fff;border-radius:13px;max-width:600px;width:100%;padding:22px;max-height:85vh;overflow:auto}.modal h3{margin:0 0 6px}.modal p{color:var(--muted);font-size:12px}.quote{background:#f7f9fc;padding:12px;border-radius:8px;margin:9px 0;font-size:12px}.mobilemenu{display:none}.twocol{grid-template-columns:1fr 1fr}.threecol{grid-template-columns:repeat(3,minmax(0,1fr))}.sectiongap{margin-top:15px}.metricrow{display:flex;gap:14px;flex-wrap:wrap}.metric{flex:1;min-width:150px}.metric .big{font-size:25px;font-weight:750;margin:6px 0}.channelchips{display:flex;gap:7px;flex-wrap:wrap}.channelchip{padding:7px 10px;background:#f3f6fb;border:1px solid #e8edf4;border-radius:7px;font-size:11px}.feedback{padding:12px;border:1px solid #edf0f5;border-radius:9px;margin:9px 0}.feedback b{font-size:12px}.feedback p{font-size:11px;color:#68768a;margin:6px 0}.feedback .meta{font-size:10px;color:#8995a6}.selectwide{min-width:155px}.mini-table{width:100%;border-collapse:collapse;margin-top:12px}.mini-table th,.mini-table td{padding:9px 8px;text-align:left;border-bottom:1px solid #eef1f5;font-size:11px}.mini-table th{font-size:10px;color:#8a96a7}.data-label{font-size:10px;color:#5d6a7c;white-space:nowrap}.evidence-group{border:1px solid #edf0f5;border-radius:9px;padding:12px;margin:10px 0}.evidence-group h4{font-size:12px;margin:0 0 8px}.evidence-item{background:#f7f9fc;border-radius:7px;padding:10px;margin:7px 0;font-size:11px}.evidence-item .meta{color:#8490a0;font-size:10px;margin-top:6px}.evidence-item a,.mini-table a{color:var(--blue);text-decoration:none}.evidence-item a:hover,.mini-table a:hover{text-decoration:underline}.topic-comment{padding:10px 11px;margin:8px 0;background:#f8fafc;border:1px solid #edf1f5;border-radius:8px;font-size:12px;color:#344054}.topic-comment .translation{font-size:10px;color:#8490a0;margin-top:6px;line-height:1.5}.brand-kpi{border:0!important;box-shadow:none!important;color:#203040}.brand-kpi .kpi-top,.brand-kpi .kpi-foot{color:inherit;opacity:.82}.brand-kpi .kpi-value{color:inherit}.brand-kpi.creality{background:#d9f0e2;border-left:4px solid #8fc9a6!important}.brand-kpi.bambu{background:#236b48;border-left:4px solid #174c33!important;color:#fff}.brand-kpi.elegoo{background:#f7e4cf;border-left:4px solid #df974e!important}.brand-kpi.anycubic{background:#e1e8ef;border-left:4px solid #8798a8!important}.brand-kpi.snapmaker{background:#30343b;border-left:4px solid #111!important;color:#fff}.filterline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filterline select,.filterline input{background:#fff;border:1px solid var(--line);padding:8px 10px;border-radius:8px;color:#435166;font-size:11px}@media(max-width:950px){.twocol,.threecol{grid-template-columns:1fr}}
 @media(max-width:950px){.sidebar{width:205px}.main{margin-left:205px;width:calc(100% - 205px);padding:22px}.kpis{grid-template-columns:repeat(2,1fr)}.charts,.lower{grid-template-columns:1fr}.countrygrid,.productgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.sidebar{display:none}.main{margin:0;width:100%;padding:18px 14px}.heading{display:block}.filters{margin-top:15px}.kpis{gap:9px}.card{padding:13px}.kpi-value{font-size:23px}.countrygrid,.productgrid,.settingsgrid{grid-template-columns:1fr}.top{margin-bottom:20px}.demo{display:none}}
@@ -95,4 +95,358 @@ document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>{doc
 document.getElementById('countrySelect').addEventListener('change',()=>{document.getElementById('countryChannelFilter').value='all';renderCountry()});document.getElementById('countryChannelFilter').addEventListener('change',renderCountry);document.getElementById('brandCountry').addEventListener('change',renderBrand);document.getElementById('brandSentimentFilter').addEventListener('change',renderBrand);document.getElementById('productSelect').addEventListener('change',renderProduct);document.getElementById('productCountryFilter').addEventListener('change',renderProduct);
 ['searchComment','filterCountry','filterChannel','filterProduct','filterBrand','filterPeriod','dateFrom','dateTo'].forEach(id=>document.getElementById(id).addEventListener(id==='searchComment'?'input':'change',()=>{if(id==='filterCountry'){const c=document.getElementById('filterCountry').value,sel=document.getElementById('filterChannel');const names=c==='all'?Object.values(channelCountries).flat():channelCountries[c];sel.innerHTML='<option value="all">全部频道</option>'+names.map(n=>`<option>${n}</option>`).join('');}if(id==='filterPeriod'){const custom=document.getElementById('filterPeriod').value==='custom';document.getElementById('dateFrom').style.display=custom?'inline-block':'none';document.getElementById('dateTo').style.display=custom?'inline-block':'none';}renderComments()}));
 renderOverview();renderCountry();renderBrand();renderProduct();renderComments();
-</script></body></html>
+
+</script>
+
+<script>
+// ======================================
+// Supabase 频道管理
+// ======================================
+
+const SUPABASE_URL = 'https://fmyrmkngbkiicvocpqax.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_5Ig1D2gGFIUmHoiLcCaQXw_Maa7PY-0';
+
+const sbClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let channelSession = null;
+let channelRows = [];
+
+function channelMessage(message, error = true) {
+  const el = document.getElementById('channel-message');
+  if (!el) return;
+  el.textContent = message;
+  el.style.color = error ? '#d14' : '#16845f';
+}
+
+function channelEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+}
+
+// 创建频道管理界面，替换原来的演示频道卡片
+function createChannelManager() {
+  const cards = document.querySelectorAll('#settings .card');
+
+  const oldCard = [...cards].find(card => {
+    const title = card.querySelector('.card-title b');
+    return title && title.textContent.trim() === '频道列表';
+  });
+
+  if (!oldCard) {
+    console.error('没有找到原来的频道列表卡片');
+    return;
+  }
+
+  oldCard.innerHTML = `
+    <div class="card-title">
+      <b>频道列表</b>
+      <span id="channel-count">读取中...</span>
+    </div>
+
+    <div id="admin-login" style="padding:12px;background:#f7f8fa;border-radius:8px;margin-bottom:15px;">
+      <b>管理员登录</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <input id="admin-email" type="email" placeholder="管理员邮箱"
+          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:150px;">
+        <input id="admin-password" type="password" placeholder="管理员密码"
+          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:150px;">
+        <button class="btn" id="admin-login-btn">登录</button>
+      </div>
+    </div>
+
+    <div id="admin-session" style="display:none;padding:10px;background:#eef5ff;border-radius:8px;margin-bottom:15px;">
+      管理员已登录
+      <button class="btn secondary" id="admin-logout-btn" style="float:right;">退出登录</button>
+    </div>
+
+    <div id="channel-message" style="font-size:12px;margin:10px 0;"></div>
+
+    <div id="channel-add-panel" style="display:none;padding:12px;background:#f7f8fa;border-radius:8px;margin-bottom:15px;">
+      <b>新增频道</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <input id="new-channel-id" placeholder="YouTube Channel ID（UC...）"
+          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:2;min-width:180px;">
+        <input id="new-channel-country" placeholder="国家，例如：日本"
+          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:100px;">
+        <button class="btn" id="add-channel-btn">确认新增</button>
+        <button class="btn secondary" id="cancel-add-btn">取消</button>
+      </div>
+    </div>
+
+    <div id="channel-list">正在读取...</div>
+
+    <div id="channel-admin-actions" style="display:none;margin-top:15px;">
+      <button class="btn" id="show-add-channel-btn">＋ 添加频道</button>
+    </div>
+  `;
+
+  document.getElementById('admin-login-btn').onclick = adminLogin;
+  document.getElementById('admin-logout-btn').onclick = adminLogout;
+  document.getElementById('add-channel-btn').onclick = addChannel;
+
+  document.getElementById('show-add-channel-btn').onclick = () => {
+    document.getElementById('channel-add-panel').style.display = 'block';
+  };
+
+  document.getElementById('cancel-add-btn').onclick = () => {
+    document.getElementById('channel-add-panel').style.display = 'none';
+  };
+
+  document.getElementById('channel-list').addEventListener('click', event => {
+    const btn = event.target.closest('[data-action]');
+    if (!btn) return;
+
+    const id = btn.dataset.id;
+
+    if (btn.dataset.action === 'edit') editChannel(id);
+    if (btn.dataset.action === 'toggle') toggleChannel(id);
+    if (btn.dataset.action === 'delete') deleteChannel(id);
+  });
+}
+
+// 更新管理员界面
+function updateChannelAdminUI() {
+  const loggedIn = !!channelSession;
+
+  document.getElementById('admin-login').style.display =
+    loggedIn ? 'none' : 'block';
+
+  document.getElementById('admin-session').style.display =
+    loggedIn ? 'block' : 'none';
+
+  document.getElementById('channel-admin-actions').style.display =
+    loggedIn ? 'block' : 'none';
+
+  document.getElementById('channel-add-panel').style.display = 'none';
+
+  renderChannelList();
+}
+
+// 管理员登录
+async function adminLogin() {
+  const email = document.getElementById('admin-email').value.trim();
+  const password = document.getElementById('admin-password').value;
+
+  if (!email || !password) {
+    channelMessage('请输入邮箱和密码');
+    return;
+  }
+
+  const { data, error } = await sbClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    channelMessage('登录失败：' + error.message);
+    return;
+  }
+
+  channelSession = data.session;
+  updateChannelAdminUI();
+  await loadChannels();
+  channelMessage('登录成功', false);
+}
+
+// 退出登录
+async function adminLogout() {
+  const { error } = await sbClient.auth.signOut();
+
+  if (error) {
+    channelMessage('退出失败：' + error.message);
+    return;
+  }
+
+  channelSession = null;
+  updateChannelAdminUI();
+  await loadChannels();
+  channelMessage('已退出管理员账号', false);
+}
+
+// 读取频道
+async function loadChannels() {
+  const { data, error } = await sbClient
+    .from('channels')
+    .select('channel_id,country,is_active')
+    .order('country', { ascending: true });
+
+  if (error) {
+    document.getElementById('channel-list').textContent =
+      '读取失败：' + error.message;
+    channelMessage(error.message);
+    return;
+  }
+
+  channelRows = data || [];
+
+  document.getElementById('channel-count').textContent =
+    `共 ${channelRows.length} 个频道`;
+
+  renderChannelList();
+}
+
+// 显示频道
+function renderChannelList() {
+  const list = document.getElementById('channel-list');
+  if (!list) return;
+
+  if (!channelRows.length) {
+    list.textContent = '目前没有频道数据';
+    return;
+  }
+
+  list.innerHTML = channelRows.map(ch => {
+    const id = channelEscape(ch.channel_id);
+    const country = channelEscape(ch.country);
+    const active = ch.is_active !== false;
+
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee;flex-wrap:wrap;">
+        <div style="flex:1;min-width:180px;">
+          <b>${country}</b>
+          <div style="font-size:11px;color:#8995a6;word-break:break-all;">${id}</div>
+          <div style="font-size:11px;color:${active ? '#16845f' : '#999'};">
+            ${active ? '● 启用中' : '○ 已停用'}
+          </div>
+        </div>
+
+        ${channelSession ? `
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn secondary" data-action="edit" data-id="${id}">编辑国家</button>
+            <button class="btn secondary" data-action="toggle" data-id="${id}">
+              ${active ? '停用' : '启用'}
+            </button>
+            <button class="btn secondary" data-action="delete" data-id="${id}" style="color:#d14;">删除</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+// 新增频道
+async function addChannel() {
+  if (!channelSession) return;
+
+  const channelId = document.getElementById('new-channel-id').value.trim();
+  const country = document.getElementById('new-channel-country').value.trim();
+
+  if (!channelId || !country) {
+    channelMessage('请填写频道 ID 和国家');
+    return;
+  }
+
+  const { error } = await sbClient.from('channels').insert({
+    channel_id: channelId,
+    country,
+    is_active: true
+  });
+
+  if (error) {
+    channelMessage('新增失败：' + error.message);
+    return;
+  }
+
+  document.getElementById('new-channel-id').value = '';
+  document.getElementById('new-channel-country').value = '';
+  document.getElementById('channel-add-panel').style.display = 'none';
+
+  await loadChannels();
+  channelMessage('新增成功', false);
+}
+
+// 编辑国家
+async function editChannel(id) {
+  const ch = channelRows.find(x => x.channel_id === id);
+  if (!ch) return;
+
+  const country = prompt('请输入新的国家名称：', ch.country);
+  if (country === null) return;
+
+  if (!country.trim()) {
+    channelMessage('国家名称不能为空');
+    return;
+  }
+
+  const { error } = await sbClient.from('channels')
+    .update({ country: country.trim() })
+    .eq('channel_id', id);
+
+  if (error) {
+    channelMessage('编辑失败：' + error.message);
+    return;
+  }
+
+  await loadChannels();
+  channelMessage('修改成功', false);
+}
+
+// 启用或停用
+async function toggleChannel(id) {
+  const ch = channelRows.find(x => x.channel_id === id);
+  if (!ch) return;
+
+  const { error } = await sbClient.from('channels')
+    .update({ is_active: ch.is_active === false })
+    .eq('channel_id', id);
+
+  if (error) {
+    channelMessage('状态修改失败：' + error.message);
+    return;
+  }
+
+  await loadChannels();
+  channelMessage('状态已更新', false);
+}
+
+// 删除频道
+async function deleteChannel(id) {
+  if (!confirm('确定删除这个频道吗？')) return;
+
+  const { error } = await sbClient.from('channels')
+    .delete()
+    .eq('channel_id', id);
+
+  if (error) {
+    channelMessage('删除失败：' + error.message);
+    return;
+  }
+
+  await loadChannels();
+  channelMessage('删除成功', false);
+}
+
+// 初始化
+async function initChannelManager() {
+  createChannelManager();
+
+  const { data, error } = await sbClient.auth.getSession();
+
+  if (error) {
+    channelMessage('获取登录状态失败：' + error.message);
+  }
+
+  channelSession = data?.session || null;
+  updateChannelAdminUI();
+
+  await loadChannels();
+
+  sbClient.auth.onAuthStateChange((_event, session) => {
+    channelSession = session;
+    updateChannelAdminUI();
+    loadChannels();
+  });
+}
+
+initChannelManager();
+</script>
+</body>
+</html>
