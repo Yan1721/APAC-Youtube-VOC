@@ -173,6 +173,7 @@ def main():
         "order": "country.asc",
         "limit": "1000"
     })
+    print("=== CHANNELS LOADED ===", channels, flush=True)
 
     log.info("Loaded %d active channels from Supabase", len(channels))
     print("ACTIVE CHANNELS:", len(channels), [ch["channel_id"] for ch in channels], flush=True)
