@@ -65,7 +65,84 @@ const channelMeta={
 'Maker’s Muse':['https://www.youtube.com/@MakersMuse','1.2M'],'LayerLab':['https://www.youtube.com/results?search_query=LayerLab+3D+printing','2.8万'],'북리지':['https://www.youtube.com/results?search_query=%EB%B6%81%EB%A6%AC%EC%A7%80+YouTube','8.6万'],'Mr.아재':['https://www.youtube.com/results?search_query=Mr.+%EC%95%84%EC%9E%AC+YouTube','5.1万'],'Age of 3DP':['https://www.youtube.com/results?search_query=Age+of+3DP','3.4万'],'ウノケン':['https://www.youtube.com/results?search_query=%E3%82%A6%E3%83%8E%E3%82%B1%E3%83%B3+YouTube','1.9万'],
 'Kakeru-Cobo':['https://www.youtube.com/results?search_query=Kakeru-Cobo','1.2万'],'maker-daeun':['https://www.youtube.com/results?search_query=maker-daeun','2.1万'],'3D Printing Hub':['https://www.youtube.com/results?search_query=3D+Printing+Hub+India','6.2万'],'WOL3D Reviews':['https://www.youtube.com/results?search_query=WOL3D+Reviews','4.8万'],'Payo-TensileCreator':['https://www.youtube.com/results?search_query=Payo+TensileCreator','1.5万'],'Technix AM':['https://www.youtube.com/results?search_query=Technix+AM','9,800']};
 const channelCountries={Australia:['Maker’s Muse','LayerLab'],Japan:['Age of 3DP','ウノケン','Kakeru-Cobo'],Korea:['북리지','Mr.아재','maker-daeun'],India:['3D Printing Hub','WOL3D Reviews'],Thailand:['Payo-TensileCreator'],Vietnam:['Technix AM']};
-function renderComments(){let q=(document.getElementById('searchComment')?.value||'').toLowerCase(),c=document.getElementById('filterCountry')?.value||'all',ch=document.getElementById('filterChannel')?.value||'all',p=document.getElementById('filterProduct')?.value||'all',b=document.getElementById('filterBrand')?.value||'all',period=document.getElementById('filterPeriod')?.value||'all';let from=document.getElementById('dateFrom')?.value,to=document.getElementById('dateTo')?.value;let now=new Date('2026-12-28T23:59:59');let rows=comments.filter(x=>{let d=new Date(x.date+'T00:00:00');return(c==='all'||x.country===c)&&(ch==='all'||x.channel===ch)&&(p==='all'||x.product===p)&&(b==='all'||x.brand===b)&&(!q||(x.text+x.video+x.product+x.brand+x.channel).toLowerCase().includes(q))&&(period==='all'||period==='custom'||(now-d)<=Number(period)*86400000)&&(!from||d>=new Date(from))&&(!to||d<=new Date(to+'T23:59:59'));});const tbody=document.getElementById('commentRows');if(!tbody)return;tbody.innerHTML=rows.map(x=>`<tr><td>${x.country}</td><td>${x.channel}</td><td><a href="${x.videoUrl||'#'}" target="_blank">${x.video} ↗</a><br><span class="muted">${x.commentId||'demo_comment'}</span></td><td>${x.brand||'—'}</td><td>${x.product||'—'}</td><td style="max-width:280px">${x.text}</td><td>${x.type}</td><td>♡ ${x.likes}</td><td>${x.date}</td><td><span class="link" onclick="showEvidence('${x.commentId||x.product}')">查看详情 ↗</span></td></tr>`).join('')||'<tr><td colspan="10" class="muted">没有符合条件的评论</td></tr>';document.getElementById('commentCountLabel').textContent=`共 ${rows.length} 条展示`;}
+function renderComments() {
+  let q = (document.getElementById('searchComment')?.value || '').toLowerCase();
+  let c = document.getElementById('filterCountry')?.value || 'all';
+  let ch = document.getElementById('filterChannel')?.value || 'all';
+  let p = document.getElementById('filterProduct')?.value || 'all';
+  let b = document.getElementById('filterBrand')?.value || 'all';
+  let period = document.getElementById('filterPeriod')?.value || 'all';
+
+  let from = document.getElementById('dateFrom')?.value;
+  let to = document.getElementById('dateTo')?.value;
+
+  const now = new Date();
+
+  // 使用 Supabase 读取的真实评论，而不是原来的演示 comments
+  let rows = liveComments.filter(x => {
+    let d = new Date(x.date);
+
+    if (isNaN(d.getTime())) return false;
+
+    return (
+      (c === 'all' || x.country === c) &&
+      (ch === 'all' || x.channel === ch) &&
+      (!q || (
+        (x.text || '') +
+        (x.video || '') +
+        (x.channel || '')
+      ).toLowerCase().includes(q)) &&
+      (
+        period === 'all' ||
+        period === 'custom' ||
+        (now - d) <= Number(period) * 86400000
+      ) &&
+      (!from || d >= new Date(from + 'T00:00:00')) &&
+      (!to || d <= new Date(to + 'T23:59:59'))
+    );
+  });
+
+  const tbody = document.getElementById('commentRows');
+  if (!tbody) return;
+
+  // 防止评论原文中的特殊字符影响页面
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+
+  tbody.innerHTML = rows.map(x => `
+    <tr>
+      <td>${esc(x.country)}</td>
+      <td>${esc(x.channel)}</td>
+      <td>
+        <a href="${esc(x.videoUrl || '#')}" target="_blank" rel="noopener noreferrer">
+          ${esc(x.video)} ↗
+        </a>
+        <br>
+        <span class="muted">${esc(x.commentId)}</span>
+      </td>
+      <td>—</td>
+      <td>—</td>
+      <td style="max-width:280px">${esc(x.text)}</td>
+      <td>${esc(x.type)}</td>
+      <td>♡ ${esc(x.likes)}</td>
+      <td>${esc(x.date)}</td>
+      <td>—</td>
+    </tr>
+  `).join('') ||
+  '<tr><td colspan="10" class="muted">没有符合条件的评论</td></tr>';
+
+  const tagFilterSelected = p !== 'all' || b !== 'all';
+
+  document.getElementById('commentCountLabel').textContent =
+    `共 ${rows.length} 条展示` +
+    (tagFilterSelected ? '（品牌/产品标签尚未接入）' : '');
+}
+
 function showEvidence(t){document.getElementById('modalTitle').textContent=t+' · 评论证据';document.getElementById('modal').classList.add('show')}
 function renderOverview(){makeChart('countries',{type:'doughnut',data:{labels:countryLabels,datasets:[{data:[26,21,18,13,9,7],backgroundColor:['#5e83ed','#8b78e6','#53b8a0','#e7ad58','#e47f91','#68a9d9'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:7,padding:13,font:{size:10},color:'#78869a'}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw}%`}},datalabels:{color:'#fff',font:{weight:'bold',size:10},formatter:(v)=>v+'%'}}}});const brands=[['Creality',4820,100],['Bambu Lab',3960,82],['Anycubic',1860,39],['Elegoo',1240,26]];document.getElementById('brandBars').innerHTML=brands.map(x=>`<div class="barrow"><span>${x[0]}</span><div class="track"><div class="fill" style="width:${x[2]}%"></div></div><b>${(x[1]/1000).toFixed(1)}k</b></div>`).join('');}
 function translateDemoComment(x){const translations={
@@ -110,6 +187,72 @@ const sbClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
+
+// ======================================
+// Supabase 真实评论数据
+// ======================================
+
+let liveComments = [];
+
+async function loadRealComments() {
+  const tbody = document.getElementById('commentRows');
+
+  if (tbody) {
+    tbody.innerHTML =
+      '<tr><td colspan="10" class="muted">正在读取真实评论...</td></tr>';
+  }
+
+  let allRows = [];
+  let offset = 0;
+  const pageSize = 1000;
+
+  while (true) {
+    const { data, error } = await sbClient
+      .from('comments')
+      .select('*')
+      .order('published_at', { ascending: false })
+      .range(offset, offset + pageSize - 1);
+
+    if (error) {
+      console.error('读取真实评论失败：', error);
+
+      if (tbody) {
+        tbody.innerHTML =
+          `<tr><td colspan="10" class="muted">
+            读取评论失败：${channelEscape(error.message)}
+          </td></tr>`;
+      }
+
+      document.getElementById('commentCountLabel').textContent =
+        '真实评论读取失败';
+
+      return;
+    }
+
+    allRows = allRows.concat(data || []);
+
+    if (!data || data.length < pageSize) break;
+
+    offset += pageSize;
+  }
+
+  // 将数据库字段转换成原来表格使用的字段名称
+  liveComments = allRows.map(x => ({
+    commentId: x.comment_id,
+    country: x.country,
+    channel: x.channel_name,
+    video: x.video_title,
+    videoUrl: x.video_url,
+    text: x.text,
+    type: x.comment_type,
+    likes: x.like_count ?? 0,
+    date: x.published_at ? x.published_at.slice(0, 10) : ''
+  }));
+
+  console.log('Supabase真实评论读取成功：', liveComments.length);
+
+  renderComments();
+}
 
 let channelSession = null;
 let channelRows = [];
@@ -446,6 +589,7 @@ async function initChannelManager() {
   updateChannelAdminUI();
 
   await loadChannels();
+  await loadRealComments();
 
   sbClient.auth.onAuthStateChange((_event, session) => {
     channelSession = session;
