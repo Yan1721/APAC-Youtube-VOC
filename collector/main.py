@@ -167,13 +167,20 @@ def main():
     recent_cutoff = datetime.now(timezone.utc) - timedelta(days=NEW_VIDEO_LOOKBACK_DAYS)
 
     # 从 Supabase 读取所有启用的频道
-    channels = sb("GET", "channels", params={
-        "select": "channel_id,country,channel_name,is_active,initial_backfill_complete",
-        "is_active": "eq.true",
-        "order": "country.asc",
-        "limit": "1000"
-    })
-    print("=== CHANNELS LOADED ===", channels, flush=True)
+    print("=== START READING CHANNELS ===", flush=True)
+
+    try:
+        channels = sb("GET", "channels", params={
+            "select": "channel_id,country,channel_name,is_active,initial_backfill_complete",
+            "is_active": "eq.true",
+            "order": "country.asc",
+            "limit": "1000"
+        })
+        print("=== CHANNELS LOADED ===", channels, flush=True)
+
+    except Exception as e:
+        print("=== CHANNEL READ FAILED ===", repr(e), flush=True)
+        raise
 
     log.info("Loaded %d active channels from Supabase", len(channels))
     print("ACTIVE CHANNELS:", len(channels), [ch["channel_id"] for ch in channels], flush=True)
