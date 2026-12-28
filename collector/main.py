@@ -244,9 +244,6 @@ def main():
                 "video_id": f"eq.{video['video_id']}"
             })
 
-            # 已处理过的旧视频跳过
-            if state and video["published_at"] < cutoff_iso:
-                continue
 
             new_comments, newest = fetch_video_comments(video, state)
 
