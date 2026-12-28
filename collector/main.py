@@ -1,4 +1,5 @@
 import os, sys, time, logging
+print("=== NEW MAIN.PY VERSION RUNNING ===", flush=True)
 from datetime import datetime, timedelta, timezone
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
