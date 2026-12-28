@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 import requests
-from config import CHANNELS, INITIAL_START_DATE, NEW_VIDEO_LOOKBACK_DAYS, REPLY_AUDIT_DAYS, KEYWORDS
+from config import INITIAL_START_DATE, NEW_VIDEO_LOOKBACK_DAYS, REPLY_AUDIT_DAYS, KEYWORDS
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("apac-voc")
@@ -162,53 +162,123 @@ def fetch_video_comments(video, existing_state):
     return list(unique.values()), newest
 
 def main():
-    today = datetime.now(timezone.utc).date()
     initial_cutoff = datetime.fromisoformat(INITIAL_START_DATE).replace(tzinfo=timezone.utc)
     recent_cutoff = datetime.now(timezone.utc) - timedelta(days=NEW_VIDEO_LOOKBACK_DAYS)
-    # Per-channel initial state is stored in the channels table.
-    for idx, ch in enumerate(CHANNELS, 1):
-        log.info("[%s/%s] channel %s", idx, len(CHANNELS), ch["name"])
+
+    # 从 Supabase 读取所有启用的频道
+    channels = sb("GET", "channels", params={
+        "select": "channel_id,country,channel_name,is_active,initial_backfill_complete",
+        "is_active": "eq.true",
+        "order": "country.asc",
+        "limit": "1000"
+    })
+
+    log.info("Loaded %d active channels from Supabase", len(channels))
+
+    # 逐个采集启用的频道
+    for idx, ch in enumerate(channels, 1):
+        channel_id = ch["channel_id"]
+        channel_name = ch.get("channel_name") or channel_id
+
+        log.info("[%s/%s] channel %s (%s)", idx, len(channels), channel_name, ch["country"])
+
         try:
-            channel_id, actual_name, uploads_id = resolve_channel(ch)
-            prior = get_one("channels", {"channel_id":f"eq.{channel_id}"})
-            initial_done = bool(prior and prior.get("initial_backfill_complete"))
+            # 直接使用 Supabase 中保存的 Channel ID
+            channel_config = {
+                "channel_id": channel_id,
+                "country": ch["country"],
+                "name": channel_name
+            }
+
+            resolved_id, actual_name, uploads_id = resolve_channel(channel_config)
+
+            # 首次采集使用初始日期，后续只扫描最近的视频
+            initial_done = bool(ch.get("initial_backfill_complete"))
             cutoff = recent_cutoff if initial_done else initial_cutoff
-            videos = discover_videos(ch, channel_id, actual_name, uploads_id, cutoff)
-            channel_row = {"channel_id":channel_id, "country":ch["country"], "channel_name":actual_name,
-                "handle":ch.get("handle"), "updated_at":iso_now(), "last_video_scan_at":iso_now(),
-                "initial_backfill_complete": True}
-            upsert("channels", [channel_row], "channel_id")
+
+            videos = discover_videos(
+                channel_config, resolved_id, actual_name, uploads_id, cutoff
+            )
+
             upsert("videos", videos, "video_id")
+
+            # 视频发现和写入成功后，标记首次历史采集完成
+            sb(
+                "PATCH",
+                "channels",
+                params={"channel_id": f"eq.{channel_id}"},
+                data={"initial_backfill_complete": True},
+                prefer="return=minimal"
+            )
+
             log.info("Discovered %d relevant videos", len(videos))
+
         except Exception:
-            log.exception("Channel failed: %s", ch["name"])
-    # Process all videos in the rolling reply-audit window, plus videos never processed.
-    cutoff_iso = (datetime.now(timezone.utc)-timedelta(days=REPLY_AUDIT_DAYS)).isoformat()
-    videos = sb("GET", "videos", params={"select":"*", "published_at":f"gte.{INITIAL_START_DATE}T00:00:00Z", "order":"published_at.desc", "limit":"5000"})
+            log.exception("Channel failed: %s", channel_name)
+
+    # 处理近期视频评论及回复
+    cutoff_iso = (
+        datetime.now(timezone.utc) - timedelta(days=REPLY_AUDIT_DAYS)
+    ).isoformat()
+
+    videos = sb("GET", "videos", params={
+        "select": "*",
+        "published_at": f"gte.{INITIAL_START_DATE}T00:00:00Z",
+        "order": "published_at.desc",
+        "limit": "5000"
+    })
+
     for i, video in enumerate(videos, 1):
         try:
-            state = get_one("video_states", {"video_id":f"eq.{video['video_id']}"})
-            # Skip old videos that have already been scanned; reply audits remain recent-only.
+            state = get_one("video_states", {
+                "video_id": f"eq.{video['video_id']}"
+            })
+
+            # 已处理过的旧视频跳过
             if state and video["published_at"] < cutoff_iso:
                 continue
+
             new_comments, newest = fetch_video_comments(video, state)
+
             upsert("comments", new_comments, "comment_id")
-            state_row = {"video_id":video["video_id"], "last_top_comment_published_at":newest,
-                "last_checked_at":iso_now(), "status":"success", "last_error":None}
+
+            state_row = {
+                "video_id": video["video_id"],
+                "last_top_comment_published_at": newest,
+                "last_checked_at": iso_now(),
+                "status": "success",
+                "last_error": None
+            }
+
             upsert("video_states", [state_row], "video_id")
-            log.info("[%d/%d] %s: upserted %d comments", i, len(videos), video["video_id"], len(new_comments))
+
+            log.info(
+                "[%d/%d] %s: upserted %d comments",
+                i, len(videos), video["video_id"], len(new_comments)
+            )
+
         except HttpError as e:
             message = str(e)
             status = "comments_disabled" if "commentsDisabled" in message else "error"
-            upsert("video_states", [{"video_id":video["video_id"], "last_checked_at":iso_now(),
-                "status":status, "last_error":message[:2000]}], "video_id")
-            log.exception("Video failed: %s", video["video_id"])
-            if "quotaExceeded" in message:
-                raise
-        except Exception as e:
-            upsert("video_states", [{"video_id":video["video_id"], "last_checked_at":iso_now(),
-                "status":"error", "last_error":str(e)[:2000]}], "video_id")
+
+            upsert("video_states", [{
+                "video_id": video["video_id"],
+                "last_checked_at": iso_now(),
+                "status": status,
+                "last_error": message[:2000]
+            }], "video_id")
+
             log.exception("Video failed: %s", video["video_id"])
 
-if __name__ == "__main__":
-    main()
+            if "quotaExceeded" in message:
+                raise
+
+        except Exception as e:
+            upsert("video_states", [{
+                "video_id": video["video_id"],
+                "last_checked_at": iso_now(),
+                "status": "error",
+                "last_error": str(e)[:2000]
+            }], "video_id")
+
+            log.exception("Video failed: %s", video["video_id"])
