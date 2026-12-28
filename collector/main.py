@@ -174,6 +174,7 @@ def main():
     })
 
     log.info("Loaded %d active channels from Supabase", len(channels))
+    print("ACTIVE CHANNELS:", len(channels), [ch["channel_id"] for ch in channels], flush=True)
 
     # 逐个采集启用的频道
     for idx, ch in enumerate(channels, 1):
