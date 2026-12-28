@@ -170,16 +170,18 @@ function createChannelManager() {
     <div id="channel-message" style="font-size:12px;margin:10px 0;"></div>
 
     <div id="channel-add-panel" style="display:none;padding:12px;background:#f7f8fa;border-radius:8px;margin-bottom:15px;">
-      <b>新增频道</b>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <input id="new-channel-id" placeholder="YouTube Channel ID（UC...）"
-          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:2;min-width:180px;">
-        <input id="new-channel-country" placeholder="国家，例如：日本"
-          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:100px;">
-        <button class="btn" id="add-channel-btn">确认新增</button>
-        <button class="btn secondary" id="cancel-add-btn">取消</button>
-      </div>
-    </div>
+  <b>新增频道</b>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+    <input id="new-channel-id" placeholder="YouTube Channel ID（UC...）"
+      style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:2;min-width:180px;">
+    <input id="new-channel-name" placeholder="频道名称"
+      style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:120px;">
+    <input id="new-channel-country" placeholder="国家，例如：日本"
+      style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:100px;">
+    <button class="btn" id="add-channel-btn">确认新增</button>
+    <button class="btn secondary" id="cancel-add-btn">取消</button>
+  </div>
+</div>
 
     <div id="channel-list">正在读取...</div>
 
@@ -337,16 +339,18 @@ async function addChannel() {
   if (!channelSession) return;
 
   const channelId = document.getElementById('new-channel-id').value.trim();
+  const channelName = document.getElementById('new-channel-name').value.trim();
   const country = document.getElementById('new-channel-country').value.trim();
 
-  if (!channelId || !country) {
-    channelMessage('请填写频道 ID 和国家');
+  if (!channelId || !channelName || !country) {
+    channelMessage('请填写频道 ID、频道名称和国家');
     return;
   }
 
   const { error } = await sbClient.from('channels').insert({
     channel_id: channelId,
-    country,
+    channel_name: channelName,
+    country: country,
     is_active: true
   });
 
@@ -356,13 +360,13 @@ async function addChannel() {
   }
 
   document.getElementById('new-channel-id').value = '';
+  document.getElementById('new-channel-name').value = '';
   document.getElementById('new-channel-country').value = '';
   document.getElementById('channel-add-panel').style.display = 'none';
 
   await loadChannels();
   channelMessage('新增成功', false);
 }
-
 // 编辑国家
 async function editChannel(id) {
   const ch = channelRows.find(x => x.channel_id === id);
