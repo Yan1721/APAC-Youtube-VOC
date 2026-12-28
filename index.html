@@ -355,9 +355,13 @@ async function addChannel() {
   });
 
   if (error) {
+  if (error.code === '23505') {
+    channelMessage('该频道 ID 已存在，请勿重复添加');
+  } else {
     channelMessage('新增失败：' + error.message);
-    return;
   }
+  return;
+}
 
   document.getElementById('new-channel-id').value = '';
   document.getElementById('new-channel-name').value = '';
