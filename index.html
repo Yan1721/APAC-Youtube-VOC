@@ -65,6 +65,7 @@ const channelMeta={
 'Maker’s Muse':['https://www.youtube.com/@MakersMuse','1.2M'],'LayerLab':['https://www.youtube.com/results?search_query=LayerLab+3D+printing','2.8万'],'북리지':['https://www.youtube.com/results?search_query=%EB%B6%81%EB%A6%AC%EC%A7%80+YouTube','8.6万'],'Mr.아재':['https://www.youtube.com/results?search_query=Mr.+%EC%95%84%EC%9E%AC+YouTube','5.1万'],'Age of 3DP':['https://www.youtube.com/results?search_query=Age+of+3DP','3.4万'],'ウノケン':['https://www.youtube.com/results?search_query=%E3%82%A6%E3%83%8E%E3%82%B1%E3%83%B3+YouTube','1.9万'],
 'Kakeru-Cobo':['https://www.youtube.com/results?search_query=Kakeru-Cobo','1.2万'],'maker-daeun':['https://www.youtube.com/results?search_query=maker-daeun','2.1万'],'3D Printing Hub':['https://www.youtube.com/results?search_query=3D+Printing+Hub+India','6.2万'],'WOL3D Reviews':['https://www.youtube.com/results?search_query=WOL3D+Reviews','4.8万'],'Payo-TensileCreator':['https://www.youtube.com/results?search_query=Payo+TensileCreator','1.5万'],'Technix AM':['https://www.youtube.com/results?search_query=Technix+AM','9,800']};
 const channelCountries={Australia:['Maker’s Muse','LayerLab'],Japan:['Age of 3DP','ウノケン','Kakeru-Cobo'],Korea:['북리지','Mr.아재','maker-daeun'],India:['3D Printing Hub','WOL3D Reviews'],Thailand:['Payo-TensileCreator'],Vietnam:['Technix AM']};
+
 function renderComments() {
   let q = (document.getElementById('searchComment')?.value || '').toLowerCase();
   let c = document.getElementById('filterCountry')?.value || 'all';
