@@ -802,6 +802,186 @@ function createChannelManager() {
   });
 }
 
+let productMapRows = [];
+
+async function loadProductMap() {
+  const { data, error } = await sbClient
+    .from('product_brand_map')
+    .select('*')
+    .order('brand')
+    .order('product_name');
+
+  if (error) {
+    document.getElementById('product-map-list').textContent =
+      '读取失败：' + error.message;
+    return;
+  }
+
+  productMapRows = data || [];
+  renderProductMap();
+}
+
+function renderProductMap() {
+  const container = document.getElementById('product-map-list');
+  if (!container) return;
+
+  container.innerHTML = `
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr>
+          <th>品牌</th>
+          <th>产品</th>
+          <th>别名</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${productMapRows.map(p => `
+          <tr style="border-top:1px solid #eee;">
+            <td>${p.brand}</td>
+            <td>${p.product_name}</td>
+            <td>${(p.aliases || []).join(', ')}</td>
+            <td>${p.is_active ? '启用' : '停用'}</td>
+            <td>
+              <button class="btn secondary"
+                onclick="editProductMap(${p.id})">编辑</button>
+              <button class="btn secondary"
+                onclick="toggleProductMap(${p.id},${p.is_active})">
+                ${p.is_active ? '停用' : '启用'}
+              </button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+async function addProductMap() {
+  if (!channelSession) return alert('请先登录管理员账号');
+
+  const brand = document.getElementById('pm-brand').value.trim();
+  const product = document.getElementById('pm-product').value.trim();
+  const aliases = document.getElementById('pm-aliases').value
+    .split(',')
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  if (!brand || !product) return alert('请填写品牌和产品名称');
+
+  const { error } = await sbClient
+    .from('product_brand_map')
+    .insert({
+      brand,
+      product_name: product,
+      aliases,
+      is_active: true
+    });
+
+  if (error) return alert('添加失败：' + error.message);
+
+  document.getElementById('pm-brand').value = '';
+  document.getElementById('pm-product').value = '';
+  document.getElementById('pm-aliases').value = '';
+
+  await loadProductMap();
+}
+
+async function editProductMap(id) {
+  if (!channelSession) return alert('请先登录管理员账号');
+
+  const p = productMapRows.find(x => x.id === id);
+  if (!p) return;
+
+  const brand = prompt('品牌名称', p.brand);
+  if (brand === null) return;
+
+  const product = prompt('产品名称', p.product_name);
+  if (product === null) return;
+
+  const aliasesText = prompt('产品别名（用英文逗号分隔）', (p.aliases || []).join(', '));
+  if (aliasesText === null) return;
+
+  const aliases = aliasesText.split(',').map(x => x.trim()).filter(Boolean);
+
+  const { error } = await sbClient
+    .from('product_brand_map')
+    .update({
+      brand: brand.trim(),
+      product_name: product.trim(),
+      aliases,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', id);
+
+  if (error) return alert('修改失败：' + error.message);
+
+  await loadProductMap();
+}
+
+async function toggleProductMap(id, currentStatus) {
+  if (!channelSession) return alert('请先登录管理员账号');
+
+  const { error } = await sbClient
+    .from('product_brand_map')
+    .update({
+      is_active: !currentStatus,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', id);
+
+  if (error) return alert('操作失败：' + error.message);
+
+  await loadProductMap();
+}
+
+function createProductMapManager() {
+  const settings = document.getElementById('settings');
+  if (!settings || document.getElementById('product-map-card')) return;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'product-map-card';
+
+  card.innerHTML = `
+    <div class="card-title">
+      <b>产品词典管理</b>
+      <span id="product-map-count">读取中...</span>
+    </div>
+
+    <div style="padding:12px;background:#f7f8fa;border-radius:8px;margin-bottom:15px;">
+      <b>新增产品</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <input id="pm-brand" placeholder="品牌名称"
+          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:120px;">
+        <input id="pm-product" placeholder="产品名称"
+          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:120px;">
+        <input id="pm-aliases" placeholder="别名，英文逗号分隔"
+          style="padding:9px;border:1px solid #ddd;border-radius:6px;flex:2;min-width:180px;">
+        <button class="btn" id="add-product-map-btn">确认新增</button>
+      </div>
+    </div>
+
+    <div id="product-map-list">正在读取...</div>
+  `;
+
+  settings.appendChild(card);
+
+  document.getElementById('add-product-map-btn').onclick = addProductMap;
+
+  document.getElementById('product-map-list').addEventListener('click', event => {
+    const btn = event.target.closest('[data-action]');
+    if (!btn) return;
+
+    const id = Number(btn.dataset.id);
+
+    if (btn.dataset.action === 'edit') editProductMap(id);
+    if (btn.dataset.action === 'toggle') {
+      toggleProductMap(id, btn.dataset.status === 'true');
+    }
+  });
+}
 // 更新管理员界面
 function updateChannelAdminUI() {
   const loggedIn = !!channelSession;
@@ -1024,6 +1204,7 @@ async function deleteChannel(id) {
 // 初始化
 async function initChannelManager() {
   createChannelManager();
+  createProductMapManager();
 
   const { data, error } = await sbClient.auth.getSession();
 
@@ -1033,6 +1214,7 @@ async function initChannelManager() {
 
   channelSession = data?.session || null;
   updateChannelAdminUI();
+  await loadProductMap();
 
   await loadChannels();
   await loadRealComments();
@@ -1041,6 +1223,7 @@ async function initChannelManager() {
     channelSession = session;
     updateChannelAdminUI();
     loadChannels();
+    loadProductMap();
   });
 }
 
