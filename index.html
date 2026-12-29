@@ -31,6 +31,7 @@
 <div class="modalbg" id="modal" onclick="if(event.target===this)this.classList.remove('show')"><div class="modal"><div style="display:flex;justify-content:space-between"><h3 id="modalTitle">评论证据</h3><button class="btn secondary" onclick="document.getElementById('modal').classList.remove('show')">关闭</button></div><p>以下为演示评论。真实版本将关联实际 comment_id、video_id 和 YouTube 视频链接。</p><div class="quote"><b>🇰🇷 Korea · H3C</b><p>“The price is quite attractive, but I wonder if the features are enough.”</p><span class="muted">视频：H3C Review & First Impression · 👍 26 · 2026-12-18</span></div><div class="quote"><b>🇰🇷 Korea · H3C</b><p>“I like the simplified toolhead, but some features are missing compared with the previous model.”</p><span class="muted">视频：H3C vs H2D · 👍 14 · 2026-12-19</span></div><div class="quote"><b>🇰🇷 Korea · H3C</b><p>“For this price, it could be a good option for beginners.”</p><span class="muted">视频：New H3C hands-on · 👍 9 · 2026-12-20</span></div></div></div>
 <script>
 let liveComments = [];
+let liveComments = [];
 const comments=[
 {country:'Australia',channel:'Maker’s Muse',channelUrl:'https://www.youtube.com/@MakersMuse',subscribers:'1.2M',video:'P3C Long-term Review',videoUrl:'https://www.youtube.com/results?search_query=Maker%27s+Muse+P3C+Long-term+Review',commentId:'UgxDemoAU001',product:'P3C',brand:'Creality',text:'The multicolor setup is convenient, but filament waste is still something I think about.',type:'一级评论',likes:42,date:'2026-12-26',sent:'neutral'},
 {country:'Korea',channel:'북리지',channelUrl:'https://www.youtube.com/results?search_query=%EB%B6%81%EB%A6%AC%EC%A7%80+YouTube',subscribers:'8.6万',video:'H3C Review & First Impression',videoUrl:'https://www.youtube.com/results?search_query=H3C+Review+First+Impression',commentId:'UgxDemoKR002',product:'H3C',brand:'Creality',text:'The price is quite attractive, but I wonder if the features are enough.',type:'一级评论',likes:26,date:'2026-12-18',sent:'positive'},
@@ -1063,7 +1064,6 @@ function createChannelManager() {
   });
 }
 
-let productMapRows = [];
 
 async function loadProductMap() {
   const { data, error } = await sbClient
