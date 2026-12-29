@@ -46,16 +46,7 @@ const countryData={
 'Thailand':{count:'1,123',growth:'↑ 8.4%',channels:['Payo-TensileCreator'],topics:['打印效果与材料','设备设置','产品价格'],products:[['A1',100],['K3',90],['P3C',80],['H3C',65]],feedback:[['A1','正面：关注入门体验与打印效果。','负面：设备设置与维护信息仍需要更多教程。']]},
 'Vietnam':{count:'874',growth:'↑ 11.1%',channels:['Technix AM'],topics:['打印质量','设备设置与教程','产品性价比'],products:[['A1',95],['P3C',75],['H3C',70],['K3',80]],feedback:[['P3C','正面：多色打印能力受到关注。','负面：用户需要更多本地化使用教程。']] }
 };
-// 产品洞察数据：由国家维度的演示反馈整理生成，避免产品反馈模块因缺少 productInfo 数据而无法渲染。
-const productInfo={};
-['H3C','P3C','K3','P2S','A1','i7'].forEach((product,idx)=>{
-  const feedback=[];
-  Object.entries(countryData).forEach(([country,info])=>{
-    (info.feedback||[]).filter(row=>row[0]===product).forEach(row=>feedback.push([country,row[1],row[2]]));
-  });
-  const counts=[280,230,360,170,100,150].map((v,i)=>Math.max(0,Math.round(v*(1+idx*.07))));
-  productInfo[product]={count:(5686-idx*570).toLocaleString(),weekly:Math.max(86,486-idx*48),growth:['↑ 18.6%','↑ 15.2%','↑ 21.4%','↑ 9.8%','↑ 12.6%','↑ 7.3%'][idx],trend:[510,580,545,690,720,680,840,790,910,980,1130,1268].map(v=>Math.round(v*(1-idx*.09))),countries:counts,feedback};
-});
+
 const allChannels=Object.values(countryData).flatMap(x=>x.channels);
 const countryLabels=['Australia','Japan','Korea','India','Thailand','Vietnam'];
 const weekLabels=['10/12','10/19','10/26','11/02','11/09','11/16','11/23','11/30','12/07','12/14','12/21','12/28'];
@@ -605,8 +596,59 @@ const productBrandMap = {};
     `${totalBrandMentions.toLocaleString()} 条品牌讨论（允许一条评论关联多个品牌） · ` +
     `时间范围：${dateRange}`;
 }
-function renderProduct(){const p=document.getElementById('productSelect').value,selected=p==='all'?null:productInfo[p];document.getElementById('productCommentCount').textContent=selected?selected.count:'5,686';document.getElementById('productWeekly').textContent=(selected?selected.weekly:'486')+' 条';document.getElementById('productGrowth').textContent=selected?selected.growth:'↑ 18.6%';const trend=selected?selected.trend:[510,580,545,690,720,680,840,790,910,980,1130,1268];makeChart('productTrend',{type:'line',data:{labels:weekLabels,datasets:[{label:'评论量',data:trend,borderColor:'#5d83ed',backgroundColor:'#5d83ed18',fill:true,tension:.35,pointRadius:2,borderWidth:2}]},options:base});const vals=selected?selected.countries:[280,230,360,170,100,150];makeChart('productCountries',{type:'pie',data:{labels:countryLabels,datasets:[{data:vals,backgroundColor:['#5e83ed','#8b78e6','#53b8a0','#e7ad58','#e47f91','#68a9d9'],borderWidth:1,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:7,font:{size:10}}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} 条（${(ctx.raw/vals.reduce((a,b)=>a+b,0)*100).toFixed(1)}%）`}},datalabels:{color:'#fff',font:{weight:'bold',size:10},formatter:v=>`${v}条\n${(v/vals.reduce((a,b)=>a+b,0)*100).toFixed(1)}%`}}}});const cf=document.getElementById('productCountryFilter').value;const fb=selected?selected.feedback.map(x=>[x[0],p,x[1],x[2]]):Object.entries(productInfo).flatMap(([product,v])=>v.feedback.map(x=>[x[0],product,x[1],x[2]]));let grouped=cf==='all'?fb:fb.filter(x=>x[0]===cf);const esc=s=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));document.getElementById('productFeedbackByCountry').innerHTML=grouped.map((x,i)=>{const pos=x[2].replace(/^正面(?:反馈)?：?/,'');const neg=x[3].replace(/^负面(?:反馈)?：?/,'');const related=comments.filter(c=>c.country===x[0]&&c.product===x[1]).slice(0,8);const evidence=related.length?related.map(c=>`<div class="evidence-item">${esc(c.text)}<div class="meta">评论 ID：${esc(c.commentId)} · <a href="${esc(c.videoUrl)}" target="_blank" rel="noopener">${esc(c.video)} ↗</a> · ${esc(c.date)}</div></div>`).join(''):'<div class="evidence-item muted">暂无匹配的评论原文（演示数据未覆盖该组合）。</div>';const evidenceId='productEvidence'+i;return `<div class="evidence-group"><h4>${esc(x[0])} | ${esc(x[1])} | 核心洞察</h4><p><span class="positive sent">正面</span> ${esc(pos)}</p><p><span class="negative sent">负面</span> ${esc(neg)}</p><p><span class="neutral sent">其他</span> 用户对产品配置、使用教程及长期体验的关注，暂不明确归类为正面或负面。</p><div id="${evidenceId}">${related.length?related.slice(0,3).map(c=>`<div class="evidence-item">${esc(c.text)}<div class="meta">评论 ID：${esc(c.commentId)} · <a href="${esc(c.videoUrl)}" target="_blank" rel="noopener">${esc(c.video)} ↗</a> · ${esc(c.date)}</div></div>`).join(''):'<div class="evidence-item muted">暂无匹配的评论原文。</div>'}<div id="${evidenceId}More" hidden>${related.slice(3).map(c=>`<div class="evidence-item">${esc(c.text)}<div class="meta">评论 ID：${esc(c.commentId)} · <a href="${esc(c.videoUrl)}" target="_blank" rel="noopener">${esc(c.video)} ↗</a> · ${esc(c.date)}</div></div>`).join('')}</div></div>${related.length>3?`<span class="link" onclick="document.getElementById('${evidenceId}More').hidden=false;this.remove()">展开其余评论</span>`:''}<div style="margin-top:8px"><span class="link" onclick="showEvidence('${esc(x[0]+' | '+x[1]+' | 证据详情')}')">证据详情 ↗</span></div></div>`}).join('')||'<p class="muted">当前国家暂无可展示的产品反馈。</p>'; }
+function renderProduct() {
+  const product = document.getElementById('productSelect')?.value || 'all';
+  const country = document.getElementById('productCountryFilter')?.value || 'all';
 
+  let rows = (liveComments || []).filter(x =>
+    x.product && (product === 'all' || x.product === product) &&
+    (country === 'all' || x.country === country)
+  );
+
+  const total = rows.length;
+
+  const thisWeek = rows.filter(x => {
+    const date = new Date(x.date);
+    const now = new Date();
+    const diff = (now - date) / (1000 * 60 * 60 * 24);
+    return diff >= 0 && diff <= 7;
+  }).length;
+
+  const countEl = document.getElementById('productCommentCount');
+  if (countEl) countEl.textContent = total.toLocaleString();
+
+  const weekEl = document.getElementById('productWeekly');
+  if (weekEl) weekEl.textContent = `本周新增 ${thisWeek.toLocaleString()} 条`;
+
+  const countries = [...new Set(rows.map(x => x.country).filter(Boolean))];
+
+  const countryData = countries.map(c => ({
+    country: c,
+    count: rows.filter(x => x.country === c).length
+  }));
+
+  const countryEl = document.getElementById('productCountries');
+  if (countryEl) {
+    countryEl.innerHTML = countryData.length
+      ? countryData.map(x =>
+          `<div>${esc(x.country)}：${x.count} 条（${total ? (x.count / total * 100).toFixed(1) : 0}%）</div>`
+        ).join('')
+      : '暂无已识别产品评论';
+  }
+
+  const feedbackEl = document.getElementById('productFeedbackByCountry');
+  if (feedbackEl) {
+    feedbackEl.innerHTML = rows.length
+      ? rows.slice(0, 10).map(x => `
+          <div class="feedback-item">
+            <b>${esc(x.country || '')}</b>
+            <p>${esc(x.text || '')}</p>
+            <small>${esc(x.video || '')}</small>
+          </div>
+        `).join('')
+      : '暂无已识别产品评论';
+  }
+}
 // navigation and filters
 document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));n.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(n.dataset.page).classList.add('active');document.getElementById('crumb').textContent=n.textContent.trim();if(n.dataset.page==='comments')renderComments();if(n.dataset.page==='country')renderCountry();if(n.dataset.page==='brand')renderBrand();if(n.dataset.page==='product')renderProduct();}));
 document.getElementById('countrySelect').addEventListener('change',()=>{document.getElementById('countryChannelFilter').value='all';renderCountry()});document.getElementById('countryChannelFilter').addEventListener('change',renderCountry);document.getElementById('brandCountry').addEventListener('change',renderBrand);document.getElementById('brandSentimentFilter').addEventListener('change',renderBrand);document.getElementById('productSelect').addEventListener('change',renderProduct);document.getElementById('productCountryFilter').addEventListener('change',renderProduct);
