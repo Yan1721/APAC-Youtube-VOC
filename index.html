@@ -683,11 +683,12 @@ liveComments = allRows.map(x => {
   const matched = (productMapRows || [])
     .filter(p => p.is_active)
     .flatMap(p =>
-      [p.product_name, ...(p.aliases || [])].map(name => ({
-        name: String(name).trim(),
-        brand: p.brand
-      }))
-    )
+  [p.product_name, ...(p.aliases || [])].map(name => ({
+    name: String(name).trim(),
+    product: p.product_name,
+    brand: p.brand
+  }))
+)
     .filter(item => item.name && text.includes(item.name.toLowerCase()))
     .sort((a, b) => b.name.length - a.name.length)[0];
 
@@ -701,7 +702,7 @@ liveComments = allRows.map(x => {
     type: x.comment_type,
     likes: x.like_count ?? 0,
     date: x.published_at ? x.published_at.slice(0, 10) : '',
-    product: matched?.name || '',
+    product: matched?.product || '',
     brand: matched?.brand || ''
   };
 });
