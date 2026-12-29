@@ -676,8 +676,22 @@ async function loadRealComments() {
     offset += pageSize;
   }
 
-  // 将数据库字段转换成原来表格使用的字段名称
-  liveComments = allRows.map(x => ({
+ // 根据 Supabase 产品词典识别评论中的产品和品牌
+liveComments = allRows.map(x => {
+  const text = String(x.text || '').toLowerCase();
+
+  const matched = (productMapRows || [])
+    .filter(p => p.is_active)
+    .flatMap(p =>
+      [p.product_name, ...(p.aliases || [])].map(name => ({
+        name: String(name).trim(),
+        brand: p.brand
+      }))
+    )
+    .filter(item => item.name && text.includes(item.name.toLowerCase()))
+    .sort((a, b) => b.name.length - a.name.length)[0];
+
+  return {
     commentId: x.comment_id,
     country: x.country,
     channel: x.channel_name,
@@ -686,8 +700,11 @@ async function loadRealComments() {
     text: x.text,
     type: x.comment_type,
     likes: x.like_count ?? 0,
-    date: x.published_at ? x.published_at.slice(0, 10) : ''
-  }));
+    date: x.published_at ? x.published_at.slice(0, 10) : '',
+    product: matched?.name || '',
+    brand: matched?.brand || ''
+  };
+});
 
   console.log('Supabase真实评论读取成功：', liveComments.length);
 
