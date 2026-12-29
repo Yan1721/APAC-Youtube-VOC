@@ -355,7 +355,260 @@ function renderCountry() {
 }
 function renderBarList(id,arr){const sorted=[...arr].sort((a,b)=>b[1]-a[1]),max=sorted[0]?.[1]||1,total=sorted.reduce((s,x)=>s+x[1],0)||1;document.getElementById(id).innerHTML=sorted.map(x=>`<div class="barrow" style="grid-template-columns:95px 1fr 105px"><span>${x[0]}</span><div class="track"><div class="fill" style="width:${x[1]/max*100}%"></div></div><span class="data-label">${x[1].toLocaleString()} · ${(x[1]/total*100).toFixed(1)}%</span></div>`).join('');}
 const brandStats=[['Creality',4820,'↑ 16.2%'],['Bambu Lab',3960,'↑ 11.8%'],['Elegoo',1240,'↑ 8.6%'],['Anycubic',1860,'↑ 13.1%'],['Snapmaker',606,'↑ 6.4%']];
-function renderBrand(){const c=document.getElementById('brandCountry').value,scale=c==='all'?1:(countryLabels.indexOf(c)+3)/20;const brandClass={'Creality':'creality','Bambu Lab':'bambu','Elegoo':'elegoo','Anycubic':'anycubic','Snapmaker':'snapmaker'};document.getElementById('brandKpis').innerHTML=brandStats.map(x=>`<div class="card brand-kpi ${brandClass[x[0]]}"><div class="kpi-top">${x[0]} 讨论量</div><div class="kpi-value">${Math.round(Number(x[1])*scale).toLocaleString()}</div><div class="kpi-foot"><span>${x[2]}</span> 较上一周期</div></div>`).join('');const labels=['Creality','Bambu Lab','Elegoo','Anycubic','Snapmaker'],colors=['#9ac9aa','#236b48','#e69a45','#8798a8','#222222'];const trendVals=[[190,220,210,280,300,285,350,330,390,420,470,510],[160,175,180,210,230,220,270,260,300,320,350,390],[50,60,58,70,75,72,85,82,90,100,110,125],[80,90,85,110,100,120,130,125,140,155,160,180],[20,24,25,28,30,31,35,38,42,45,48,52]];makeChart('brandTrend',{type:'line',data:{labels:weekLabels,datasets:labels.map((n,i)=>({label:n,data:trendVals[i].map(v=>Math.round(v*scale)),borderColor:colors[i],backgroundColor:colors[i],tension:.35,borderWidth:2,pointRadius:3,pointHoverRadius:6}))},options:{...base,plugins:{...base.plugins,datalabels:{display:false},tooltip:{enabled:true,mode:'nearest',intersect:false}}}});const selected=document.getElementById('brandSentimentFilter').value,idx=selected==='all'?-1:labels.indexOf(selected);let sentiment=idx<0?[62,25,13]:[[58,28,14],[66,22,12],[61,27,12],[55,29,16],[52,31,17]][idx];makeChart('sentiment',{type:'doughnut',data:{labels:['正面','中性/其他','负面'],datasets:[{data:sentiment,backgroundColor:['#55b69b','#aab5c5','#e47f91'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,font:{size:10},color:'#78869a'}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw}%`}},datalabels:{color:'#fff',font:{weight:'bold',size:11},formatter:v=>v+'%'}}}});const n=c==='all'?20:channelCountries[c].length,ct=c==='all'?12486:Number(countryData[c].count.replace(',',''));document.getElementById('brandSourceNote').textContent=`数据来源：${c==='all'?'全部国家':c} · ${n} 个频道 · ${ct.toLocaleString()} 条评论（时间范围：2026.11.01—2026.12.27）${selected==='all'?'':' · 情感筛选品牌：'+selected}`;}
+
+function renderBrand() {
+  const countrySelect = document.getElementById('brandCountry');
+  const selected = document.getElementById('brandSentimentFilter').value;
+
+  const brands = ['Creality', 'Bambu Lab', 'Elegoo', 'Anycubic', 'Snapmaker'];
+
+  const brandClass = {
+    'Creality': 'creality',
+    'Bambu Lab': 'bambu',
+    'Elegoo': 'elegoo',
+    'Anycubic': 'anycubic',
+    'Snapmaker': 'snapmaker'
+  };
+
+  const colors = {
+    'Creality': '#9ac9aa',
+    'Bambu Lab': '#236b48',
+    'Elegoo': '#e69a45',
+    'Anycubic': '#8798a8',
+    'Snapmaker': '#222222'
+  };
+
+  // 产品名称与品牌映射
+  const productBrandMap = {
+    'K3': 'Creality',
+    'K2': 'Creality',
+    'K2 Plus': 'Creality',
+    'K2 Combo': 'Creality',
+    'i7': 'Creality',
+    'i8': 'Creality',
+    'P2S': 'Bambu Lab',
+    'P1S': 'Bambu Lab',
+    'A1': 'Bambu Lab',
+    'H3C': 'Bambu Lab',
+    'P3C': 'Bambu Lab',
+    'X2D': 'Bambu Lab',
+    'A1 mini': 'Bambu Lab'
+  };
+
+  // 品牌别名
+  const brandAliases = {
+    'Creality': ['Creality', 'Creality 3D'],
+    'Bambu Lab': ['Bambu Lab', 'BambuLab', 'Bambu'],
+    'Elegoo': ['Elegoo'],
+    'Anycubic': ['Anycubic'],
+    'Snapmaker': ['Snapmaker']
+  };
+
+  // 关键词匹配，避免简单的字符串包含造成误识别
+  function hasKeyword(text, keyword) {
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(
+      '(^|[^a-zA-Z0-9])' + escaped + '($|[^a-zA-Z0-9])',
+      'i'
+    );
+    return pattern.test(text);
+  }
+
+  // 识别单条评论提及的品牌
+  function detectBrands(comment) {
+    const text = comment.text || '';
+    const detected = new Set();
+
+    // 第一优先级：直接识别品牌名
+    brands.forEach(brand => {
+      if (brandAliases[brand].some(alias => hasKeyword(text, alias))) {
+        detected.add(brand);
+      }
+    });
+
+    // 第二优先级：根据产品型号识别品牌
+    Object.entries(productBrandMap).forEach(([product, brand]) => {
+      if (hasKeyword(text, product)) {
+        detected.add(brand);
+      }
+    });
+
+    return [...detected];
+  }
+
+  // 真实评论
+  const allComments = liveComments || [];
+
+  // 更新国家选项，使用数据库中的中文国家名称
+  const countries = [...new Set(
+    allComments.map(x => x.country).filter(Boolean)
+  )].sort();
+
+  const oldCountry = countrySelect.value;
+
+  countrySelect.innerHTML =
+    '<option value="all">全部国家</option>' +
+    countries.map(x =>
+      `<option value="${channelEscape(x)}">${channelEscape(x)}</option>`
+    ).join('');
+
+  countrySelect.value = countries.includes(oldCountry)
+    ? oldCountry
+    : 'all';
+
+  const country = countrySelect.value;
+
+  // 按国家筛选评论
+  const rows = allComments.filter(x =>
+    country === 'all' || x.country === country
+  );
+
+  // 给评论匹配品牌
+  const brandComments = {};
+
+  brands.forEach(brand => {
+    brandComments[brand] = rows.filter(x =>
+      detectBrands(x).includes(brand)
+    );
+  });
+
+  // 日期范围
+  const now = new Date();
+
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(now.getDate() - 7);
+
+  const fourteenDaysAgo = new Date(now);
+  fourteenDaysAgo.setDate(now.getDate() - 14);
+
+  function countInPeriod(data, start, end) {
+    return data.filter(x => {
+      const d = new Date(x.date);
+      return !isNaN(d.getTime()) && d >= start && d < end;
+    }).length;
+  }
+
+  // 1. 品牌讨论量 KPI
+  document.getElementById('brandKpis').innerHTML =
+    brands.map(brand => {
+      const data = brandComments[brand];
+
+      const total = data.length;
+      const recent = countInPeriod(data, sevenDaysAgo, new Date(now.getTime() + 1));
+      const previous = countInPeriod(data, fourteenDaysAgo, sevenDaysAgo);
+
+      let change = '暂无对比数据';
+
+      if (previous > 0) {
+        const rate = (recent - previous) / previous * 100;
+        change = `${rate >= 0 ? '↑' : '↓'} ${Math.abs(rate).toFixed(1)}%`;
+      } else if (recent > 0) {
+        change = '新增讨论';
+      }
+
+      return `
+        <div class="card brand-kpi ${brandClass[brand]}">
+          <div class="kpi-top">${brand} 讨论量</div>
+          <div class="kpi-value">${total.toLocaleString()}</div>
+          <div class="kpi-foot">${change} · 较前7天</div>
+        </div>
+      `;
+    }).join('');
+
+  // 2. 最近12周品牌讨论趋势
+  const weekStarts = [];
+  const currentWeek = new Date(now);
+  const day = currentWeek.getDay();
+
+  currentWeek.setDate(
+    currentWeek.getDate() - (day === 0 ? 6 : day - 1)
+  );
+  currentWeek.setHours(0, 0, 0, 0);
+
+  for (let i = 11; i >= 0; i--) {
+    const start = new Date(currentWeek);
+    start.setDate(start.getDate() - i * 7);
+    weekStarts.push(start);
+  }
+
+  const labels = weekStarts.map(d =>
+    `${d.getMonth() + 1}/${d.getDate()}`
+  );
+
+  const datasets = brands.map(brand => ({
+    label: brand,
+    data: weekStarts.map(start => {
+      const end = new Date(start);
+      end.setDate(end.getDate() + 7);
+
+      return countInPeriod(brandComments[brand], start, end);
+    }),
+    borderColor: colors[brand],
+    backgroundColor: colors[brand],
+    tension: .35,
+    borderWidth: 2,
+    pointRadius: 3,
+    pointHoverRadius: 6
+  }));
+
+  makeChart('brandTrend', {
+    type: 'line',
+    data: {
+      labels,
+      datasets
+    },
+    options: {
+      ...base,
+      plugins: {
+        ...base.plugins,
+        datalabels: { display: false },
+        tooltip: {
+          enabled: true,
+          mode: 'nearest',
+          intersect: false
+        }
+      }
+    }
+  });
+
+  // 3. 情感分布暂不使用演示数据
+  const sentimentCanvas = document.getElementById('sentiment');
+
+  if (sentimentCanvas) {
+    sentimentCanvas.parentElement.innerHTML =
+      '<div class="muted" style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;">' +
+      '真实情感分析尚未接入，暂不展示模拟数据。' +
+      '</div>';
+  }
+
+  // 4. 数据来源说明
+  const channelData = window.__channelRows || [];
+
+  const channelCount = channelData.filter(x =>
+    x.is_active !== false &&
+    (country === 'all' || x.country === country)
+  ).length;
+
+  const dates = rows
+    .map(x => x.date)
+    .filter(Boolean)
+    .sort();
+
+  const dateRange = dates.length
+    ? `${dates[0]}—${dates[dates.length - 1]}`
+    : '暂无评论';
+
+  const totalBrandMentions = brands.reduce(
+    (sum, brand) => sum + brandComments[brand].length,
+    0
+  );
+
+  document.getElementById('brandSourceNote').textContent =
+    `数据来源：${country === 'all' ? '全部国家' : country} · ` +
+    `${channelCount} 个频道 · ${rows.length.toLocaleString()} 条评论 · ` +
+    `${totalBrandMentions.toLocaleString()} 条品牌讨论（允许一条评论关联多个品牌） · ` +
+    `时间范围：${dateRange}`;
+}
 function renderProduct(){const p=document.getElementById('productSelect').value,selected=p==='all'?null:productInfo[p];document.getElementById('productCommentCount').textContent=selected?selected.count:'5,686';document.getElementById('productWeekly').textContent=(selected?selected.weekly:'486')+' 条';document.getElementById('productGrowth').textContent=selected?selected.growth:'↑ 18.6%';const trend=selected?selected.trend:[510,580,545,690,720,680,840,790,910,980,1130,1268];makeChart('productTrend',{type:'line',data:{labels:weekLabels,datasets:[{label:'评论量',data:trend,borderColor:'#5d83ed',backgroundColor:'#5d83ed18',fill:true,tension:.35,pointRadius:2,borderWidth:2}]},options:base});const vals=selected?selected.countries:[280,230,360,170,100,150];makeChart('productCountries',{type:'pie',data:{labels:countryLabels,datasets:[{data:vals,backgroundColor:['#5e83ed','#8b78e6','#53b8a0','#e7ad58','#e47f91','#68a9d9'],borderWidth:1,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:7,font:{size:10}}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} 条（${(ctx.raw/vals.reduce((a,b)=>a+b,0)*100).toFixed(1)}%）`}},datalabels:{color:'#fff',font:{weight:'bold',size:10},formatter:v=>`${v}条\n${(v/vals.reduce((a,b)=>a+b,0)*100).toFixed(1)}%`}}}});const cf=document.getElementById('productCountryFilter').value;const fb=selected?selected.feedback.map(x=>[x[0],p,x[1],x[2]]):Object.entries(productInfo).flatMap(([product,v])=>v.feedback.map(x=>[x[0],product,x[1],x[2]]));let grouped=cf==='all'?fb:fb.filter(x=>x[0]===cf);const esc=s=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));document.getElementById('productFeedbackByCountry').innerHTML=grouped.map((x,i)=>{const pos=x[2].replace(/^正面(?:反馈)?：?/,'');const neg=x[3].replace(/^负面(?:反馈)?：?/,'');const related=comments.filter(c=>c.country===x[0]&&c.product===x[1]).slice(0,8);const evidence=related.length?related.map(c=>`<div class="evidence-item">${esc(c.text)}<div class="meta">评论 ID：${esc(c.commentId)} · <a href="${esc(c.videoUrl)}" target="_blank" rel="noopener">${esc(c.video)} ↗</a> · ${esc(c.date)}</div></div>`).join(''):'<div class="evidence-item muted">暂无匹配的评论原文（演示数据未覆盖该组合）。</div>';const evidenceId='productEvidence'+i;return `<div class="evidence-group"><h4>${esc(x[0])} | ${esc(x[1])} | 核心洞察</h4><p><span class="positive sent">正面</span> ${esc(pos)}</p><p><span class="negative sent">负面</span> ${esc(neg)}</p><p><span class="neutral sent">其他</span> 用户对产品配置、使用教程及长期体验的关注，暂不明确归类为正面或负面。</p><div id="${evidenceId}">${related.length?related.slice(0,3).map(c=>`<div class="evidence-item">${esc(c.text)}<div class="meta">评论 ID：${esc(c.commentId)} · <a href="${esc(c.videoUrl)}" target="_blank" rel="noopener">${esc(c.video)} ↗</a> · ${esc(c.date)}</div></div>`).join(''):'<div class="evidence-item muted">暂无匹配的评论原文。</div>'}<div id="${evidenceId}More" hidden>${related.slice(3).map(c=>`<div class="evidence-item">${esc(c.text)}<div class="meta">评论 ID：${esc(c.commentId)} · <a href="${esc(c.videoUrl)}" target="_blank" rel="noopener">${esc(c.video)} ↗</a> · ${esc(c.date)}</div></div>`).join('')}</div></div>${related.length>3?`<span class="link" onclick="document.getElementById('${evidenceId}More').hidden=false;this.remove()">展开其余评论</span>`:''}<div style="margin-top:8px"><span class="link" onclick="showEvidence('${esc(x[0]+' | '+x[1]+' | 证据详情')}')">证据详情 ↗</span></div></div>`}).join('')||'<p class="muted">当前国家暂无可展示的产品反馈。</p>'; }
 
 // navigation and filters
