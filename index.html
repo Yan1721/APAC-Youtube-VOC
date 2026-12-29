@@ -127,8 +127,8 @@ function renderComments() {
         <br>
         <span class="muted">${esc(x.commentId)}</span>
       </td>
-      <td>—</td>
-      <td>—</td>
+      <td>${esc(x.brand || '未识别')}</td>
+      <td>${esc(x.product || '未识别')}</td>
       <td style="max-width:280px">${esc(x.text)}</td>
       <td>${esc(x.type)}</td>
       <td>♡ ${esc(x.likes)}</td>
