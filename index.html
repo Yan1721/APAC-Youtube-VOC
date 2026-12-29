@@ -597,44 +597,243 @@ const productBrandMap = {};
     `时间范围：${dateRange}`;
 }
 function renderProduct() {
-  const product = document.getElementById('productSelect')?.value || 'all';
-  const country = document.getElementById('productCountryFilter')?.value || 'all';
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+  const productSelect = document.getElementById('productSelect');
+  const countrySelect = document.getElementById('productCountryFilter');
 
-  let rows = (liveComments || []).filter(x =>
-    x.product && (product === 'all' || x.product === product) &&
-    (country === 'all' || x.country === country)
+  const allRows = liveComments || [];
+  const oldProduct = productSelect.value;
+
+  // 只显示真实评论中出现的产品
+  const products = [...new Set(
+    allRows.map(x => x.product).filter(Boolean)
+  )].sort();
+
+  productSelect.innerHTML =
+    '<option value="all">全部产品</option>' +
+    products.map(p =>
+      `<option value="${esc(p)}">${esc(p)}</option>`
+    ).join('');
+
+  productSelect.value = products.includes(oldProduct)
+    ? oldProduct : 'all';
+
+  const product = productSelect.value;
+
+  const productRows = allRows.filter(x =>
+    product === 'all' || x.product === product
   );
 
-  const total = rows.length;
+  // 国家筛选只显示当前产品实际出现的国家
+  const countries = [...new Set(
+    productRows.map(x => x.country).filter(Boolean)
+  )].sort();
 
-  const thisWeek = rows.filter(x => {
-    const date = new Date(x.date);
-    const now = new Date();
-    const diff = (now - date) / (1000 * 60 * 60 * 24);
-    return diff >= 0 && diff <= 7;
+  const oldCountry = countrySelect.value;
+
+  countrySelect.innerHTML =
+    '<option value="all">全部国家</option>' +
+    countries.map(c =>
+      `<option value="${esc(c)}">${esc(c)}</option>`
+    ).join('');
+
+  countrySelect.value = countries.includes(oldCountry)
+    ? oldCountry : 'all';
+
+  const country = countrySelect.value;
+
+  const rows = productRows.filter(x =>
+    country === 'all' || x.country === country
+  );
+
+  // 累计评论量
+  document.getElementById('productCommentCount').textContent =
+    rows.length.toLocaleString();
+
+  // 本周与上一周评论量
+  const now = new Date();
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(now.getDate() - 7);
+
+  const fourteenDaysAgo = new Date(now);
+  fourteenDaysAgo.setDate(now.getDate() - 14);
+
+  const recent = rows.filter(x => {
+    const d = new Date(x.date);
+    return d >= sevenDaysAgo && d <= now;
   }).length;
 
-  const countEl = document.getElementById('productCommentCount');
-  if (countEl) countEl.textContent = total.toLocaleString();
+  const previous = rows.filter(x => {
+    const d = new Date(x.date);
+    return d >= fourteenDaysAgo && d < sevenDaysAgo;
+  }).length;
 
-  const weekEl = document.getElementById('productWeekly');
-  if (weekEl) weekEl.textContent = `本周新增 ${thisWeek.toLocaleString()} 条`;
+  document.getElementById('productWeekly').textContent =
+    `本周新增 ${recent.toLocaleString()} 条`;
 
-  const countries = [...new Set(rows.map(x => x.country).filter(Boolean))];
-
-  const countryData = countries.map(c => ({
-    country: c,
-    count: rows.filter(x => x.country === c).length
-  }));
-
-  const countryEl = document.getElementById('productCountries');
-  if (countryEl) {
-    countryEl.innerHTML = countryData.length
-      ? countryData.map(x =>
-          `<div>${esc(x.country)}：${x.count} 条（${total ? (x.count / total * 100).toFixed(1) : 0}%）</div>`
-        ).join('')
-      : '暂无已识别产品评论';
+  let growth = '暂无对比数据';
+  if (previous > 0) {
+    const rate = (recent - previous) / previous * 100;
+    growth = `${rate >= 0 ? '↑' : '↓'} ${Math.abs(rate).toFixed(1)}%`;
+  } else if (recent > 0) {
+    growth = '新增讨论';
   }
+
+  document.getElementById('productGrowth').textContent = growth;
+
+  // 最近12周趋势
+  const weekStarts = [];
+  const currentWeek = new Date(now);
+  const day = currentWeek.getDay();
+
+  currentWeek.setDate(
+    currentWeek.getDate() - (day === 0 ? 6 : day - 1)
+  );
+  currentWeek.setHours(0, 0, 0, 0);
+
+  for (let i = 11; i >= 0; i--) {
+    const start = new Date(currentWeek);
+    start.setDate(start.getDate() - i * 7);
+    weekStarts.push(start);
+  }
+
+  const labels = weekStarts.map(d =>
+    `${d.getMonth() + 1}/${d.getDate()}`
+  );
+
+  const trend = weekStarts.map(start => {
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+
+    return rows.filter(x => {
+      const d = new Date(x.date);
+      return d >= start && d < end;
+    }).length;
+  });
+
+  makeChart('productTrend', {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: '评论量',
+        data: trend,
+        borderColor: '#5d83ed',
+        backgroundColor: '#5d83ed18',
+        fill: true,
+        tension: .35,
+        pointRadius: 2,
+        borderWidth: 2
+      }]
+    },
+    options: base
+  });
+
+  // 各国家评论量分布
+  const countryData = countries.map(c =>
+    rows.filter(x => x.country === c).length
+  );
+
+  const countryCanvas = document.getElementById('productCountries');
+
+  if (countryData.length) {
+    countryCanvas.style.display = 'block';
+    countryCanvas.parentElement.querySelector('.product-chart-empty')
+      ?.remove();
+
+    makeChart('productCountries', {
+      type: 'pie',
+      data: {
+        labels: countries,
+        datasets: [{
+          data: countryData,
+          backgroundColor: [
+            '#5e83ed', '#8b78e6', '#53b8a0',
+            '#e7ad58', '#e47f91', '#68a9d9'
+          ],
+          borderWidth: 1,
+          borderColor: '#fff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { usePointStyle: true, boxWidth: 7 }
+          },
+          datalabels: {
+            color: '#fff',
+            font: { weight: 'bold', size: 10 },
+            formatter: (v) =>
+              `${v}条 (${(v / rows.length * 100).toFixed(1)}%)`
+          }
+        }
+      }
+    });
+  } else {
+    if (chartRefs.productCountries) {
+      chartRefs.productCountries.destroy();
+      delete chartRefs.productCountries;
+    }
+
+    countryCanvas.style.display = 'none';
+
+    let empty = countryCanvas.parentElement.querySelector(
+      '.product-chart-empty'
+    );
+
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.className = 'product-chart-empty muted';
+      countryCanvas.parentElement.appendChild(empty);
+    }
+
+    empty.textContent = '暂无已识别产品评论';
+  }
+
+  // 各国家真实评论反馈
+  const feedbackEl = document.getElementById(
+    'productFeedbackByCountry'
+  );
+
+  const grouped = countries
+    .filter(c => country === 'all' || c === country)
+    .map(c => ({
+      country: c,
+      comments: rows
+        .filter(x => x.country === c)
+        .sort((a, b) => b.date.localeCompare(a.date))
+    }));
+
+  feedbackEl.innerHTML = grouped.length
+    ? grouped.map(group => `
+        <div class="evidence-group">
+          <h4>${esc(group.country)} · ${esc(product === 'all' ? '全部产品' : product)}</h4>
+          ${group.comments.slice(0, 5).map(x => `
+            <div class="evidence-item">
+              ${esc(x.text)}
+              <div class="meta">
+                评论 ID：${esc(x.commentId)}
+                · <a href="${esc(x.videoUrl || '#')}"
+                     target="_blank" rel="noopener">
+                    ${esc(x.video || '查看视频')} ↗
+                  </a>
+                · ${esc(x.date)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('')
+    : '<p class="muted">当前筛选条件下暂无真实产品评论。</p>';
+}
 
   const feedbackEl = document.getElementById('productFeedbackByCountry');
   if (feedbackEl) {
@@ -719,19 +918,37 @@ async function loadRealComments() {
 
  // 根据 Supabase 产品词典识别评论中的产品和品牌
 liveComments = allRows.map(x => {
+  liveComments = allRows.map(x => {
   const text = String(x.text || '').toLowerCase();
+  const videoTitle = String(x.video_title || '').toLowerCase();
 
-  const matched = (productMapRows || [])
+  const dictionary = (productMapRows || [])
     .filter(p => p.is_active)
     .flatMap(p =>
-  [p.product_name, ...(p.aliases || [])].map(name => ({
-    name: String(name).trim(),
-    product: p.product_name,
-    brand: p.brand
-  }))
-)
-    .filter(item => item.name && text.includes(item.name.toLowerCase()))
+      [p.product_name, ...(p.aliases || [])].map(name => ({
+        name: String(name).trim(),
+        product: p.product_name,
+        brand: p.brand
+      }))
+    )
+    .filter(item => item.name);
+
+  // 优先识别评论原文中的产品
+  const matchedInComment = dictionary
+    .filter(item => text.includes(item.name.toLowerCase()))
     .sort((a, b) => b.name.length - a.name.length)[0];
+
+  // 视频标题只出现一个产品时，才作为辅助判断
+  const titleProducts = [...new Set(
+    dictionary
+      .filter(item => videoTitle.includes(item.name.toLowerCase()))
+      .map(item => item.product)
+  )];
+
+  const matched = matchedInComment ||
+    (titleProducts.length === 1
+      ? dictionary.find(item => item.product === titleProducts[0])
+      : null);
 
   return {
     commentId: x.comment_id,
@@ -747,11 +964,14 @@ liveComments = allRows.map(x => {
     brand: matched?.brand || ''
   };
 });
+});
 
   console.log('Supabase真实评论读取成功：', liveComments.length);
 
   renderComments();
   renderCountry();
+  renderBrand();
+  renderProduct();
 }
 
 let channelSession = null;
