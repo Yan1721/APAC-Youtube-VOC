@@ -615,6 +615,11 @@ function renderProduct() {
   const products = [...new Set(
     allRows.map(x => x.product).filter(Boolean)
   )].sort();
+  console.log('产品评论匹配数量：', products.map(p => ({
+    product: p,
+    count: allRows.filter(x => x.product === p).length
+  })));
+ 
 
   productSelect.innerHTML =
     '<option value="all">全部产品</option>' +
