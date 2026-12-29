@@ -89,6 +89,8 @@ function renderComments() {
     return (
       (c === 'all' || x.country === c) &&
       (ch === 'all' || x.channel === ch) &&
+      (b === 'all' || x.brand === b) &&
+      (p === 'all' || x.product === p) &&
       (!q || (
         (x.text || '') +
         (x.video || '') +
