@@ -835,19 +835,7 @@ function renderProduct() {
     : '<p class="muted">当前筛选条件下暂无真实产品评论。</p>';
 }
 
-  const feedbackEl = document.getElementById('productFeedbackByCountry');
-  if (feedbackEl) {
-    feedbackEl.innerHTML = rows.length
-      ? rows.slice(0, 10).map(x => `
-          <div class="feedback-item">
-            <b>${esc(x.country || '')}</b>
-            <p>${esc(x.text || '')}</p>
-            <small>${esc(x.video || '')}</small>
-          </div>
-        `).join('')
-      : '暂无已识别产品评论';
-  }
-}
+  
 // navigation and filters
 document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));n.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(n.dataset.page).classList.add('active');document.getElementById('crumb').textContent=n.textContent.trim();if(n.dataset.page==='comments')renderComments();if(n.dataset.page==='country')renderCountry();if(n.dataset.page==='brand')renderBrand();if(n.dataset.page==='product')renderProduct();}));
 document.getElementById('countrySelect').addEventListener('change',()=>{document.getElementById('countryChannelFilter').value='all';renderCountry()});document.getElementById('countryChannelFilter').addEventListener('change',renderCountry);document.getElementById('brandCountry').addEventListener('change',renderBrand);document.getElementById('brandSentimentFilter').addEventListener('change',renderBrand);document.getElementById('productSelect').addEventListener('change',renderProduct);document.getElementById('productCountryFilter').addEventListener('change',renderProduct);
