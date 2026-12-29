@@ -916,29 +916,28 @@ async function loadRealComments() {
     offset += pageSize;
   }
 
- // 根据 Supabase 产品词典识别评论中的产品和品牌
+ // 产品词典只生成一次，避免重复计算
+const dictionary = (productMapRows || [])
+  .filter(p => p.is_active)
+  .flatMap(p =>
+    [p.product_name, ...(p.aliases || [])].map(name => ({
+      name: String(name).trim(),
+      product: p.product_name,
+      brand: p.brand
+    }))
+  )
+  .filter(item => item.name)
+  .sort((a, b) => b.name.length - a.name.length);
+
+// 识别评论中的产品和品牌
 liveComments = allRows.map(x => {
-  liveComments = allRows.map(x => {
   const text = String(x.text || '').toLowerCase();
   const videoTitle = String(x.video_title || '').toLowerCase();
 
-  const dictionary = (productMapRows || [])
-    .filter(p => p.is_active)
-    .flatMap(p =>
-      [p.product_name, ...(p.aliases || [])].map(name => ({
-        name: String(name).trim(),
-        product: p.product_name,
-        brand: p.brand
-      }))
-    )
-    .filter(item => item.name);
+  const matchedInComment = dictionary.find(item =>
+    text.includes(item.name.toLowerCase())
+  );
 
-  // 优先识别评论原文中的产品
-  const matchedInComment = dictionary
-    .filter(item => text.includes(item.name.toLowerCase()))
-    .sort((a, b) => b.name.length - a.name.length)[0];
-
-  // 视频标题只出现一个产品时，才作为辅助判断
   const titleProducts = [...new Set(
     dictionary
       .filter(item => videoTitle.includes(item.name.toLowerCase()))
@@ -963,7 +962,6 @@ liveComments = allRows.map(x => {
     product: matched?.product || '',
     brand: matched?.brand || ''
   };
-});
 });
 
   console.log('Supabase真实评论读取成功：', liveComments.length);
