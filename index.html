@@ -379,22 +379,18 @@ function renderBrand() {
     'Snapmaker': '#222222'
   };
 
-  // 产品名称与品牌映射
-  const productBrandMap = {
-    'K3': 'Creality',
-    'K2': 'Creality',
-    'K2 Plus': 'Creality',
-    'K2 Combo': 'Creality',
-    'i7': 'Creality',
-    'i8': 'Creality',
-    'P2S': 'Bambu Lab',
-    'P1S': 'Bambu Lab',
-    'A1': 'Bambu Lab',
-    'H3C': 'Bambu Lab',
-    'P3C': 'Bambu Lab',
-    'X2D': 'Bambu Lab',
-    'A1 mini': 'Bambu Lab'
-  };
+// 从 Supabase 产品词典动态生成品牌映射
+const productBrandMap = {};
+
+(productMapRows || [])
+  .filter(p => p.is_active)
+  .forEach(p => {
+    [p.product_name, ...(p.aliases || [])].forEach(name => {
+      if (name && name.trim()) {
+        productBrandMap[name.trim()] = p.brand;
+      }
+    });
+  });
 
   // 品牌别名
   const brandAliases = {
@@ -819,6 +815,7 @@ async function loadProductMap() {
 
   productMapRows = data || [];
   renderProductMap();
+  renderBrand();
 }
 
 function renderProductMap() {
