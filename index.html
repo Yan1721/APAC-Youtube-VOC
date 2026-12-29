@@ -154,6 +154,7 @@ function translateDemoComment(x){const translations={
 'UgxDemoKR005':'与前代产品相比，一些实用功能似乎有所缺失。',
 'UgxDemoJP006':'调平很稳定，对初学者来说似乎也很容易上手。'};return translations[x.commentId]||'（演示数据暂未配置中文翻译）';}
 
+let liveComments = [];
 function renderCountry() {
   const countrySelect = document.getElementById('countrySelect');
   const channelSelect = document.getElementById('countryChannelFilter');
