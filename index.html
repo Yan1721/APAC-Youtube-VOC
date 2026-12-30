@@ -10,9 +10,25 @@
 <body><div class="app"><aside class="sidebar"><div class="brand"><div class="logo">V</div><div><b>VOC Intelligence</b><small>APAC · 3D PRINTING</small></div></div><div class="navlabel">WORKSPACE</div><div class="nav active" data-page="overview"><span class="ico">▦</span>总览 Dashboard</div><div class="nav" data-page="country"><span class="ico">◎</span>国家洞察 Country</div><div class="nav" data-page="brand"><span class="ico">◇</span>品牌洞察 Brand</div><div class="nav" data-page="product"><span class="ico">▣</span>产品洞察 Product</div><div class="navlabel">DATA</div><div class="nav" data-page="comments"><span class="ico">☷</span>评论数据库 Comments</div><div class="nav" data-page="settings"><span class="ico">⚙</span>数据管理 Settings</div><div class="sidefoot">数据范围：2026.11.01 — 2026.12.27<br>最后更新：2026.12.28 09:00<br><span style="color:#c18a34">● DEMO · 所有数据均为模拟数据</span></div></aside>
 <main class="main"><div class="top"><div class="crumb">Workspace　/　<span id="crumb">总览 Dashboard</span></div><div class="topright"><span class="demo">● DEMO DATA</span><span class="pill">◷　最近 30 天 ▾</span><div class="avatar">V</div></div></div>
 <section class="page active" id="overview"><div class="heading"><div><h1>市场声音总览</h1><p>追踪 APAC 3D 打印用户讨论，快速识别本周值得关注的话题</p></div></div>
-<div class="grid kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card"><div class="kpi-top">累计评论量 <span class="kpi-icon">▤</span></div><div class="kpi-value">12,486</div><div class="kpi-foot">本周新增 <span class="up">1,268 条</span></div></div><div class="card"><div class="kpi-top">监控视频 <span class="kpi-icon">▷</span></div><div class="kpi-value">684</div><div class="kpi-foot">覆盖 <b>20 个频道</b> · <b>8 个国家</b></div></div></div>
-<div class="grid twocol sectiongap"><div class="card"><div class="card-title"><b>国家评论分布</b><span>累计评论量占比</span></div><div class="chartbox"><canvas id="countries"></canvas></div></div><div class="card"><div class="card-title"><b>品牌讨论热度</b><span>累计讨论量</span></div><div id="brandBars"></div></div></div>
-<div class="card sectiongap"><div class="card-title"><b>本周值得关注 · TOP 3</b><span>基于近期讨论热度与增长筛选 · 示例洞察</span></div><div class="grid threecol"><div class="insight"><strong>01 · H3C 价格吸引力与功能取舍</strong><p>韩国讨论中，用户认可价格竞争力，同时持续关注相较前代的功能配置变化。</p><div class="tags"><span class="tag">Korea</span><span class="tag">H3C</span><span class="tag">价格 / 功能</span></div><div class="link" onclick="showEvidence('H3C：价格与功能配置')">查看相关评论 →</div></div><div class="insight"><strong>02 · 多色打印的耗材浪费问题</strong><p>澳大利亚用户在认可多色打印便利性的同时，也关注换色过程中的耗材损耗。</p><div class="tags"><span class="tag">Australia</span><span class="tag">P3C / A1</span><span class="tag">多色打印</span></div><div class="link" onclick="showEvidence('多色打印：耗材浪费')">查看相关评论 →</div></div><div class="insight"><strong>03 · 新品软件适配与使用门槛</strong><p>日本用户的讨论涉及切片软件设置、设备调试与新机上手过程中的学习成本。</p><div class="tags"><span class="tag">Japan</span><span class="tag">K3</span><span class="tag">软件 / 易用性</span></div><div class="link" onclick="showEvidence('K3：软件适配与易用性')">查看相关评论 →</div></div></div></div></section>
+<div class="grid kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="card">
+    <div class="kpi-top">累计评论量 <span class="kpi-icon">▤</span></div>
+    <div class="kpi-value" id="overviewCommentCount">—</div>
+    <div class="kpi-foot">近7天新增 <b id="overviewWeeklyCount">—</b> 条</div>
+  </div>
+  <div class="card">
+    <div class="kpi-top">有评论记录的视频 <span class="kpi-icon">▷</span></div>
+    <div class="kpi-value" id="overviewVideoCount">—</div>
+    <div class="kpi-foot">覆盖 <b id="overviewChannelCount">—</b> 个频道 · <b id="overviewCountryCount">—</b> 个国家</div>
+  </div>
+</div>
+<div class="card sectiongap">
+  <div class="card-title">
+    <b>本周值得关注 · TOP 3</b>
+    <span>文本分析尚未接入，暂不展示</span>
+  </div>
+  <div id="overviewInsights"></div>
+</div>
 <section class="page" id="country"><div class="heading"><div><h1>国家洞察</h1><p>国家筛选与本土频道筛选联动，查看品牌、产品及用户讨论证据</p></div><div class="filters"><select id="countrySelect" class="selectwide"><option value="all">全部国家</option><option>Australia</option><option>Japan</option><option>Korea</option><option>India</option><option>Thailand</option><option>Vietnam</option></select></div></div>
 <div class="grid kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card"><div class="kpi-top">覆盖频道数量</div><div class="kpi-value" id="countryChannelCount">20</div><div class="kpi-foot">当前覆盖频道</div></div><div class="card"><div class="kpi-top">累计评论量</div><div class="kpi-value" id="countryCommentCount">12,486</div><div class="kpi-foot">评论增长 <span class="up" id="countryGrowth">↑ 14.8%</span> · 较上一周期</div></div></div>
 <div class="card sectiongap"><div class="card-title"><b>本土频道列表</b><span>频道筛选将同步影响下方分析</span></div><div class="filterline"><select id="countryChannelFilter"><option value="all">全部本土频道</option></select><span class="muted" id="countryChannelHint"></span></div><div class="tablewrap"><table class="mini-table"><thead><tr><th>频道名称</th><th>频道链接</th><th>粉丝数量</th></tr></thead><tbody id="countryChannelRows"></tbody></table></div></div>
@@ -151,14 +167,154 @@ function renderComments() {
 }
 
 function showEvidence(t){document.getElementById('modalTitle').textContent=t+' · 评论证据';document.getElementById('modal').classList.add('show')}
-function renderOverview(){makeChart('countries',{type:'doughnut',data:{labels:countryLabels,datasets:[{data:[26,21,18,13,9,7],backgroundColor:['#5e83ed','#8b78e6','#53b8a0','#e7ad58','#e47f91','#68a9d9'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:7,padding:13,font:{size:10},color:'#78869a'}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw}%`}},datalabels:{color:'#fff',font:{weight:'bold',size:10},formatter:(v)=>v+'%'}}}});const brands=[['Creality',4820,100],['Bambu Lab',3960,82],['Anycubic',1860,39],['Elegoo',1240,26]];document.getElementById('brandBars').innerHTML=brands.map(x=>`<div class="barrow"><span>${x[0]}</span><div class="track"><div class="fill" style="width:${x[2]}%"></div></div><b>${(x[1]/1000).toFixed(1)}k</b></div>`).join('');}
-function translateDemoComment(x){const translations={
-'UgxDemoAU001':'多色打印的配置确实很方便，但我还是会考虑耗材浪费的问题。',
-'UgxDemoKR002':'价格确实很有吸引力，但我不确定它的功能是否足够。',
-'UgxDemoJP003':'打印质量不错，但我希望能进一步了解切片软件的设置。',
-'UgxDemoAU004':'AMS 让日常项目中的多色打印变得容易得多。',
-'UgxDemoKR005':'与前代产品相比，一些实用功能似乎有所缺失。',
-'UgxDemoJP006':'调平很稳定，对初学者来说似乎也很容易上手。'};return translations[x.commentId]||'（演示数据暂未配置中文翻译）';}
+function renderOverview() {
+  const rows = liveComments || [];
+
+  // 顶部真实数据
+  const now = new Date();
+  const weekAgo = new Date(now);
+  weekAgo.setDate(now.getDate() - 7);
+
+  const weeklyCount = rows.filter(x => {
+    const d = new Date(x.date);
+    return !isNaN(d.getTime()) && d >= weekAgo && d <= now;
+  }).length;
+
+  const videoCount = new Set(
+    rows.map(x => x.videoUrl || x.video).filter(Boolean)
+  ).size;
+
+  const channelCount = new Set(
+    rows.map(x => x.channel).filter(Boolean)
+  ).size;
+
+  const countries = [...new Set(
+    rows.map(x => x.country).filter(Boolean)
+  )];
+
+  document.getElementById('overviewCommentCount').textContent =
+    rows.length.toLocaleString();
+
+  document.getElementById('overviewWeeklyCount').textContent =
+    weeklyCount.toLocaleString();
+
+  document.getElementById('overviewVideoCount').textContent =
+    videoCount.toLocaleString();
+
+  document.getElementById('overviewChannelCount').textContent =
+    channelCount.toLocaleString();
+
+  document.getElementById('overviewCountryCount').textContent =
+    countries.length;
+
+  // 国家评论分布：按真实评论数量统计
+  const countryCounts = countries.map(country => ({
+    country,
+    count: rows.filter(x => x.country === country).length
+  })).sort((a, b) => b.count - a.count);
+
+  const totalComments = countryCounts.reduce(
+    (sum, x) => sum + x.count, 0
+  );
+
+  makeChart('countries', {
+    type: 'doughnut',
+    data: {
+      labels: countryCounts.map(x => x.country),
+      datasets: [{
+        data: countryCounts.map(x => x.count),
+        backgroundColor: [
+          '#5e83ed', '#8b78e6', '#53b8a0',
+          '#e7ad58', '#e47f91', '#68a9d9',
+          '#8cabb5', '#b1a0d6'
+        ],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            usePointStyle: true,
+            boxWidth: 7,
+            padding: 13,
+            font: { size: 10 },
+            color: '#78869a'
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const count = ctx.raw;
+              const share = totalComments
+                ? (count / totalComments * 100).toFixed(1)
+                : 0;
+              return `${ctx.label}: ${count.toLocaleString()} 条 (${share}%)`;
+            }
+          }
+        },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 'bold', size: 10 },
+          formatter: value => {
+            const share = totalComments
+              ? (value / totalComments * 100).toFixed(1)
+              : 0;
+            return `${value.toLocaleString()}\n${share}%`;
+          }
+        }
+      }
+    }
+  });
+
+  // 品牌讨论热度：按真实评论识别出的品牌统计
+  const brandCounts = {};
+
+  rows.forEach(x => {
+    const brand = String(x.brand || '').trim();
+    if (brand) {
+      brandCounts[brand] = (brandCounts[brand] || 0) + 1;
+    }
+  });
+
+  const brands = Object.entries(brandCounts)
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const totalBrandComments = brands.reduce(
+    (sum, x) => sum + x.count, 0
+  );
+
+  const maxBrandCount = Math.max(
+    ...brands.map(x => x.count),
+    1
+  );
+
+  document.getElementById('brandBars').innerHTML =
+    brands.length
+      ? brands.map(x => {
+          const share = totalBrandComments
+            ? (x.count / totalBrandComments * 100).toFixed(1)
+            : 0;
+
+          const width = x.count / maxBrandCount * 100;
+
+          return `
+            <div class="barrow" style="grid-template-columns:85px 1fr 90px">
+              <span>${x.name}</span>
+              <div class="track">
+                <div class="fill" style="width:${width}%"></div>
+              </div>
+              <b>${x.count.toLocaleString()} · ${share}%</b>
+            </div>
+          `;
+        }).join('')
+      : '<p class="muted">暂无已识别品牌的真实评论数据</p>';
+}
 
 function renderCountry() {
   const countrySelect = document.getElementById('countrySelect');
@@ -1058,7 +1214,7 @@ liveComments = allRows.map(x => {
 
   updateCommentFilterOptions();
   console.log('Supabase真实评论读取成功：', liveComments.length);
-
+  renderOverview();
   renderComments();
   renderCountry();
   renderBrand();
