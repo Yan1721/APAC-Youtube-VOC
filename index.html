@@ -149,40 +149,45 @@ function translateDemoComment(x){const translations={
 'UgxDemoJP006':'调平很稳定，对初学者来说似乎也很容易上手。'};return translations[x.commentId]||'（演示数据暂未配置中文翻译）';}
 
 function renderCountry() {
-  const countrySelect = document.getElementById('countrySelect');
-  const channelSelect = document.getElementById('countryChannelFilter');
+  const select = document.getElementById('filterCountry');
+  if (!select) return;
 
-  if (!countrySelect || !channelSelect) return;
+  const currentValue = select.value || 'all';
 
-  const channelsData = window.__channelRows || [];
-  const commentsData = liveComments || [];
+  const countryNames = {
+    'Australia': '澳洲',
+    'Japan': '日本',
+    'Korea': '韩国',
+    'India': '印度',
+    'Thailand': '泰国',
+    'Vietnam': '越南',
+    '澳大利亚': '澳洲',
+    '澳洲': '澳洲',
+    '日本': '日本',
+    '韩国': '韩国',
+    '印度': '印度',
+    '泰国': '泰国',
+    '越南': '越南'
+  };
 
-  // 生成真实国家列表
-  const countries = [...new Set([
-    ...commentsData.map(x => x.country),
-    ...channelsData.map(x => x.country)
-  ].filter(Boolean))].sort();
+  const countries = [
+    ...new Set(
+      liveComments
+        .map(x => String(x.country || '').trim())
+        .filter(Boolean)
+    )
+  ].sort();
 
-  // 更新国家下拉框
-  const oldCountry = countrySelect.value;
-
-  countrySelect.innerHTML =
+  select.innerHTML =
     '<option value="all">全部国家</option>' +
-    countries.map(x =>
-      `<option value="${channelEscape(x)}">${channelEscape(x)}</option>`
+    countries.map(country =>
+      `<option value="${country}">${countryNames[country] || country}</option>`
     ).join('');
 
-  countrySelect.value = countries.includes(oldCountry)
-    ? oldCountry
+  select.value = countries.includes(currentValue)
+    ? currentValue
     : 'all';
-
-  const c = countrySelect.value;
-
-  // 获取当前国家的评论
-  const countryComments = commentsData.filter(x =>
-    c === 'all' || x.country === c
-  );
-
+}
   // 获取当前国家启用中的频道
   const allCountryChannels = channelsData.filter(x =>
     x.is_active !== false &&
