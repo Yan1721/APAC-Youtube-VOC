@@ -25,7 +25,17 @@
 <div class="grid kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card"><div class="kpi-top">产品累计评论量</div><div class="kpi-value" id="productCommentCount">5,686</div><div class="kpi-foot">本周新增 <span class="up" id="productWeekly">486 条</span></div></div><div class="card"><div class="kpi-top">讨论增长</div><div class="kpi-value" id="productGrowth">↑ 18.6%</div><div class="kpi-foot">较上一周期</div></div></div>
 <div class="grid twocol sectiongap"><div class="card"><div class="card-title"><b>评论数量趋势</b><span>近 12 周</span></div><div class="chartbox"><canvas id="productTrend"></canvas></div></div><div class="card"><div class="card-title"><b>各国家评论量分布</b><span>评论数量及占比</span></div><div class="chartbox"><canvas id="productCountries"></canvas></div></div></div>
 <div class="card sectiongap"><div class="card-title"><b>不同国家的核心反馈</b><div class="filters"><select id="productCountryFilter"><option value="all">全部国家</option><option>Australia</option><option>Japan</option><option>Korea</option><option>India</option><option>Thailand</option><option>Vietnam</option></select></div></div><div id="productFeedbackByCountry"></div></div></section>
-<section class="page" id="comments"><div class="heading"><div><h1>评论数据库</h1><p>原始评论、视频信息与洞察证据统一检索</p></div><div class="filters"><input id="searchComment" placeholder="搜索评论关键词…"></div></div><div class="card"><div class="card-title"><b>筛选条件</b><span>支持多条件组合</span></div><div class="filterline"><select id="filterCountry"><option value="all">全部国家</option><option>Australia</option><option>Japan</option><option>Korea</option><option>India</option><option>Thailand</option><option>Vietnam</option></select><select id="filterChannel"><option value="all">全部频道</option></select><select id="filterBrand"><option value="all">全部品牌</option><option>Creality</option><option>Bambu Lab</option><option>Elegoo</option><option>Anycubic</option><option>Snapmaker</option></select><select id="filterProduct"><option value="all">全部产品</option><option>H3C</option><option>P3C</option><option>K3</option><option>P2S</option><option>A1</option><option>i7</option></select><select id="filterPeriod"><option value="all">全部时间</option><option value="7">近一周</option><option value="30">近一个月</option><option value="90">近三个月</option><option value="180">近半年</option><option value="custom">自定义时间</option></select><input id="dateFrom" type="date" style="display:none"><input id="dateTo" type="date" style="display:none"><button class="btn secondary" onclick="exportComments('csv')">导出 CSV</button>
+<section class="page" id="comments"><div class="heading"><div><h1>评论数据库</h1><p>原始评论、视频信息与洞察证据统一检索</p></div><div class="filters"><input id="searchComment" placeholder="搜索评论关键词…"></div></div><div class="card"><div class="card-title"><b>筛选条件</b><span>支持多条件组合</span></div><div class="filterline"><select id="filterCountry">
+  <option value="all">全部国家</option>
+</select>
+<select id="filterChannel">
+  <option value="all">全部频道</option>
+</select>
+<select id="filterBrand"><option value="all">全部品牌</option><option>Creality</option><option>Bambu Lab</option><option>Elegoo</option><option>Anycubic</option><option>Snapmaker</option></select>
+  <select id="filterProduct">
+  <option value="all">全部产品</option>
+</select>
+<select id="filterPeriod"><option value="all">全部时间</option><option value="7">近一周</option><option value="30">近一个月</option><option value="90">近三个月</option><option value="180">近半年</option><option value="custom">自定义时间</option></select><input id="dateFrom" type="date" style="display:none"><input id="dateTo" type="date" style="display:none"><button class="btn secondary" onclick="exportComments('csv')">导出 CSV</button>
 <button class="btn secondary" onclick="exportComments('xlsx')">导出 Excel</button></div></div><div class="card sectiongap"><div class="card-title"><b>评论记录</b><span id="commentCountLabel">共 6 条展示</span></div><div class="tablewrap"><table class="table"><thead><tr><th>国家</th><th>频道</th><th>视频</th><th>品牌</th><th>产品</th><th>评论原文</th><th>类型</th><th>点赞</th><th>发布时间</th><th>证据</th></tr></thead><tbody id="commentRows"></tbody></table></div></div></section>
 <section class="page" id="settings"><div class="heading"><div><h1>数据管理</h1><p>频道配置、采集进度与每周自动更新任务</p></div><button class="btn" onclick="alert('Demo：真实版本将在这里执行手动更新任务')">↻ 模拟手动更新</button></div><div class="grid settingsgrid"><div class="card"><div class="card-title"><b>每周更新计划</b><span class="status"><i class="dot"></i> 已启用（模拟）</span></div><div class="timeline"><div class="event"><b>任务 A · 已收录视频评论增量更新</b><p>每周一 08:00 · 按评论发布时间获取新增一级评论；另行检查历史线程回复。</p></div><div class="event"><b>任务 B · 新视频发现与采集</b><p>每周一 08:30 · 扫描频道近期视频，按 videoId 去重并采集新视频评论。</p></div><div class="event"><b>任务 C · 新增频道初始化</b><p>手动添加频道后触发 · 按设定历史窗口完成首次采集。</p></div><div class="event"><b>分析与看板刷新</b><p>每周一 10:00 · 更新标签、关键词、趋势与洞察。</p></div></div></div><div class="card"><div class="card-title"><b>采集状态</b><span>最近运行：2026.12.28</span></div><div class="topic"><span>监测频道</span><b>20</b></div><div class="topic"><span>已收录视频</span><b>684</b></div><div class="topic"><span>已收录评论</span><b>12,486</b></div><div class="topic"><span>上次更新成功率</span><b style="color:var(--green)">98.6%</b></div><div class="topic"><span>待重试任务</span><b>2</b></div></div><div class="card"><div class="card-title"><b>频道列表</b><button class="btn secondary" onclick="alert('Demo：真实版本支持新增频道 ID、国家及频道名称')">＋ 添加频道</button></div><div class="topic"><span>🇦🇺 Australia · Maker’s Muse</span><em>正常</em></div><div class="topic"><span>🇯🇵 Japan · Age of 3DP</span><em>正常</em></div><div class="topic"><span>🇰🇷 Korea · 북리지</span><em>正常</em></div><div class="topic"><span>🇮🇳 India · 3D Printing Hub</span><em>正常</em></div><div class="topic"><span>🇻🇳 Vietnam · Technix AM</span><em>正常</em></div></div><div class="card"><div class="card-title"><b>增量采集规则</b><span class="tag">可配置</span></div><div class="topic"><span>一级评论时间窗口</span><b>上次截止日 → 本周日</b></div><div class="topic"><span>新视频扫描重叠窗口</span><b>14 天</b></div><div class="topic"><span>历史回复检查</span><b>分层轮询</b></div><div class="topic"><span>去重主键</span><b>comment_id</b></div><p class="muted" style="font-size:10px">以上均为演示配置，实际 API 接入时需验证回复接口能力及配额。</p></div></div></section>
 </main></div>
@@ -823,11 +833,97 @@ function renderProduct() {
     : '<p class="muted">当前筛选条件下暂无真实产品评论。</p>';
 }
 
-  
+// 根据真实评论动态生成国家、频道和产品筛选项
+function updateCommentFilterOptions(resetChannel = false) {
+  const countrySelect = document.getElementById('filterCountry');
+  const channelSelect = document.getElementById('filterChannel');
+  const productSelect = document.getElementById('filterProduct');
+
+  const oldCountry = countrySelect.value;
+  const oldChannel = channelSelect.value;
+  const oldProduct = productSelect.value;
+
+  // 国家：直接读取真实评论中的原始国家值
+  const countries = [...new Set(
+    liveComments
+      .map(x => String(x.country || '').trim())
+      .filter(Boolean)
+  )].sort();
+
+  countrySelect.innerHTML = '';
+  countrySelect.add(new Option('全部国家', 'all'));
+
+  countries.forEach(c => {
+    countrySelect.add(new Option(c, c));
+  });
+
+  countrySelect.value = countries.includes(oldCountry)
+    ? oldCountry
+    : 'all';
+
+  // 频道：根据当前国家筛选实际采集过的频道
+  const selectedCountry = countrySelect.value;
+
+  const channels = [...new Set(
+    liveComments
+      .filter(x =>
+        selectedCountry === 'all' || x.country === selectedCountry
+      )
+      .map(x => String(x.channel || '').trim())
+      .filter(Boolean)
+  )].sort();
+
+  channelSelect.innerHTML = '';
+  channelSelect.add(new Option('全部频道', 'all'));
+
+  channels.forEach(c => {
+    channelSelect.add(new Option(c, c));
+  });
+
+  channelSelect.value =
+    !resetChannel && channels.includes(oldChannel)
+      ? oldChannel
+      : 'all';
+
+  // 产品：根据真实评论中已识别的产品生成
+  const products = [...new Set(
+    liveComments
+      .map(x => String(x.product || '').trim())
+      .filter(Boolean)
+  )].sort();
+
+  productSelect.innerHTML = '';
+  productSelect.add(new Option('全部产品', 'all'));
+
+  products.forEach(p => {
+    productSelect.add(new Option(p, p));
+  });
+
+  productSelect.value = products.includes(oldProduct)
+    ? oldProduct
+    : 'all';
+}  
 // navigation and filters
 document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));n.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(n.dataset.page).classList.add('active');document.getElementById('crumb').textContent=n.textContent.trim();if(n.dataset.page==='comments')renderComments();if(n.dataset.page==='country')renderCountry();if(n.dataset.page==='brand')renderBrand();if(n.dataset.page==='product')renderProduct();}));
 document.getElementById('countrySelect').addEventListener('change',()=>{document.getElementById('countryChannelFilter').value='all';renderCountry()});document.getElementById('countryChannelFilter').addEventListener('change',renderCountry);document.getElementById('brandCountry').addEventListener('change',renderBrand);document.getElementById('brandSentimentFilter').addEventListener('change',renderBrand);document.getElementById('productSelect').addEventListener('change',renderProduct);document.getElementById('productCountryFilter').addEventListener('change',renderProduct);
-['searchComment','filterCountry','filterChannel','filterProduct','filterBrand','filterPeriod','dateFrom','dateTo'].forEach(id=>document.getElementById(id).addEventListener(id==='searchComment'?'input':'change',()=>{if(id==='filterCountry'){const c=document.getElementById('filterCountry').value,sel=document.getElementById('filterChannel');const names=c==='all'?Object.values(channelCountries).flat():channelCountries[c];sel.innerHTML='<option value="all">全部频道</option>'+names.map(n=>`<option>${n}</option>`).join('');}if(id==='filterPeriod'){const custom=document.getElementById('filterPeriod').value==='custom';document.getElementById('dateFrom').style.display=custom?'inline-block':'none';document.getElementById('dateTo').style.display=custom?'inline-block':'none';}renderComments()}));
+document.getElementById('searchComment').addEventListener('input', renderComments);
+
+document.getElementById('filterCountry').addEventListener('change', () => {
+  updateCommentFilterOptions(true);
+  renderComments();
+});
+
+['filterChannel', 'filterProduct', 'filterBrand', 'filterPeriod', 'dateFrom', 'dateTo']
+.forEach(id => {
+  document.getElementById(id).addEventListener('change', () => {
+    if (id === 'filterPeriod') {
+      const custom = document.getElementById('filterPeriod').value === 'custom';
+      document.getElementById('dateFrom').style.display = custom ? 'inline-block' : 'none';
+      document.getElementById('dateTo').style.display = custom ? 'inline-block' : 'none';
+    }
+    renderComments();
+  });
+});
 renderOverview();renderCountry();renderBrand();renderProduct();renderComments();
 
 </script>
@@ -940,6 +1036,7 @@ liveComments = allRows.map(x => {
   };
 });
 
+  updateCommentFilterOptions();
   console.log('Supabase真实评论读取成功：', liveComments.length);
 
   renderComments();
