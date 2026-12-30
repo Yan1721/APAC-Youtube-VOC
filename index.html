@@ -31,8 +31,10 @@
 <select id="filterChannel">
   <option value="all">全部频道</option>
 </select>
-<select id="filterBrand"><option value="all">全部品牌</option><option>Creality</option><option>Bambu Lab</option><option>Elegoo</option><option>Anycubic</option><option>Snapmaker</option></select>
-  <select id="filterProduct">
+<select id="filterBrand">
+  <option value="all">全部品牌</option>
+</select>
+<select id="filterProduct">
   <option value="all">全部产品</option>
 </select>
 <select id="filterPeriod"><option value="all">全部时间</option><option value="7">近一周</option><option value="30">近一个月</option><option value="90">近三个月</option><option value="180">近半年</option><option value="custom">自定义时间</option></select><input id="dateFrom" type="date" style="display:none"><input id="dateTo" type="date" style="display:none"><button class="btn secondary" onclick="exportComments('csv')">导出 CSV</button>
@@ -902,6 +904,24 @@ function updateCommentFilterOptions(resetChannel = false) {
   productSelect.value = products.includes(oldProduct)
     ? oldProduct
     : 'all';
+    // 品牌：根据真实评论中已识别的品牌生成
+  const brandSelect = document.getElementById('filterBrand');
+  const oldBrand = brandSelect.value;
+
+  const brands = [...new Set(
+    liveComments
+      .map(x => String(x.brand || '').trim())
+      .filter(Boolean)
+  )].sort();
+
+  brandSelect.innerHTML = '';
+  brandSelect.add(new Option('全部品牌', 'all'));
+
+  brands.forEach(b => {
+    brandSelect.add(new Option(b, b));
+  });
+
+  brandSelect.value = brands.includes(oldBrand) ? oldBrand : 'all';
 }  
 // navigation and filters
 document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));n.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(n.dataset.page).classList.add('active');document.getElementById('crumb').textContent=n.textContent.trim();if(n.dataset.page==='comments')renderComments();if(n.dataset.page==='country')renderCountry();if(n.dataset.page==='brand')renderBrand();if(n.dataset.page==='product')renderProduct();}));
