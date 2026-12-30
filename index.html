@@ -29,6 +29,25 @@
   </div>
   <div id="overviewInsights"></div>
 </div>
+<div class="grid twocol sectiongap">
+  <div class="card">
+    <div class="card-title">
+      <b>国家评论分布</b>
+      <span>真实评论量 / 占比</span>
+    </div>
+    <div class="chartbox">
+      <canvas id="countries"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <b>品牌讨论热度</b>
+      <span>真实评论量 / 占比</span>
+    </div>
+    <div id="brandBars"></div>
+  </div>
+</div>
+  
 <section class="page" id="country"><div class="heading"><div><h1>国家洞察</h1><p>国家筛选与本土频道筛选联动，查看品牌、产品及用户讨论证据</p></div><div class="filters"><select id="countrySelect" class="selectwide"><option value="all">全部国家</option><option>Australia</option><option>Japan</option><option>Korea</option><option>India</option><option>Thailand</option><option>Vietnam</option></select></div></div>
 <div class="grid kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card"><div class="kpi-top">覆盖频道数量</div><div class="kpi-value" id="countryChannelCount">20</div><div class="kpi-foot">当前覆盖频道</div></div><div class="card"><div class="kpi-top">累计评论量</div><div class="kpi-value" id="countryCommentCount">12,486</div><div class="kpi-foot">评论增长 <span class="up" id="countryGrowth">↑ 14.8%</span> · 较上一周期</div></div></div>
 <div class="card sectiongap"><div class="card-title"><b>本土频道列表</b><span>频道筛选将同步影响下方分析</span></div><div class="filterline"><select id="countryChannelFilter"><option value="all">全部本土频道</option></select><span class="muted" id="countryChannelHint"></span></div><div class="tablewrap"><table class="mini-table"><thead><tr><th>频道名称</th><th>频道链接</th><th>粉丝数量</th></tr></thead><tbody id="countryChannelRows"></tbody></table></div></div>
