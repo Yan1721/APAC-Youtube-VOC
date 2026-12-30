@@ -149,56 +149,52 @@ function translateDemoComment(x){const translations={
 'UgxDemoJP006':'调平很稳定，对初学者来说似乎也很容易上手。'};return translations[x.commentId]||'（演示数据暂未配置中文翻译）';}
 
 function renderCountry() {
-  const select = document.getElementById('filterCountry');
-  if (!select) return;
+  const countrySelect = document.getElementById('countrySelect');
+  const channelSelect = document.getElementById('countryChannelFilter');
 
-  const currentValue = select.value || 'all';
+  if (!countrySelect || !channelSelect) return;
 
   const countryNames = {
-    'Australia': '澳洲',
-    'Japan': '日本',
-    'Korea': '韩国',
-    'India': '印度',
-    'Thailand': '泰国',
-    'Vietnam': '越南',
-    '澳大利亚': '澳洲',
-    '澳洲': '澳洲',
-    '日本': '日本',
-    '韩国': '韩国',
-    '印度': '印度',
-    '泰国': '泰国',
-    '越南': '越南'
+    Australia: '澳洲',
+    Japan: '日本',
+    Korea: '韩国',
+    India: '印度',
+    Thailand: '泰国',
+    Vietnam: '越南'
   };
 
-  const countries = [
-    ...new Set(
-      liveComments
-        .map(x => String(x.country || '').trim())
-        .filter(Boolean)
-    )
-  ].sort();
+  const allComments = liveComments || [];
+  const allChannels = window.__channelRows || [];
 
-  select.innerHTML =
+  const countries = [...new Set(
+    allComments.map(x => String(x.country || '').trim()).filter(Boolean)
+  )].sort();
+
+  const oldCountry = countrySelect.value;
+
+  countrySelect.innerHTML =
     '<option value="all">全部国家</option>' +
-    countries.map(country =>
-      `<option value="${country}">${countryNames[country] || country}</option>`
+    countries.map(c =>
+      `<option value="${channelEscape(c)}">${channelEscape(countryNames[c] || c)}</option>`
     ).join('');
 
-  select.value = countries.includes(currentValue)
-    ? currentValue
-    : 'all';
-}
-  // 获取当前国家启用中的频道
-  const allCountryChannels = channelsData.filter(x =>
-    x.is_active !== false &&
-    (c === 'all' || x.country === c)
+  countrySelect.value = countries.includes(oldCountry) ? oldCountry : 'all';
+
+  const country = countrySelect.value;
+
+  const countryComments = allComments.filter(x =>
+    country === 'all' || x.country === country
   );
 
-  // 更新频道筛选框
+  const countryChannels = allChannels.filter(x =>
+    x.is_active !== false &&
+    (country === 'all' || x.country === country)
+  );
+
   const oldChannel = channelSelect.value;
 
   const channelNames = [...new Set(
-    allCountryChannels.map(x => x.channel_name).filter(Boolean)
+    countryChannels.map(x => x.channel_name).filter(Boolean)
   )].sort();
 
   channelSelect.innerHTML =
@@ -207,33 +203,27 @@ function renderCountry() {
       `<option value="${channelEscape(x)}">${channelEscape(x)}</option>`
     ).join('');
 
-  channelSelect.value = channelNames.includes(oldChannel)
-    ? oldChannel
-    : 'all';
+  channelSelect.value = channelNames.includes(oldChannel) ? oldChannel : 'all';
 
   const channelFilter = channelSelect.value;
 
-  // 根据频道筛选评论
   const rows = countryComments.filter(x =>
     channelFilter === 'all' || x.channel === channelFilter
   );
 
-  const channels = channelFilter === 'all'
-    ? allCountryChannels
-    : allCountryChannels.filter(x => x.channel_name === channelFilter);
+  const channels = countryChannels.filter(x =>
+    channelFilter === 'all' || x.channel_name === channelFilter
+  );
 
-  // 1. 评论总量
   document.getElementById('countryCommentCount').textContent =
     rows.length.toLocaleString();
 
-  // 2. 频道数量
   document.getElementById('countryChannelCount').textContent =
     channels.length;
 
   document.getElementById('countryChannelHint').textContent =
     `当前显示 ${channels.length} 个频道`;
 
-  // 3. 最近7天评论增长率
   const now = new Date();
   const sevenDaysAgo = new Date(now);
   sevenDaysAgo.setDate(now.getDate() - 7);
@@ -262,7 +252,6 @@ function renderCountry() {
 
   document.getElementById('countryGrowth').textContent = growthText;
 
-  // 4. 真实频道列表
   const channelHtml = channels.map(ch => {
     const name = ch.channel_name || ch.channel_id;
     const meta = channelMeta[name];
@@ -276,11 +265,7 @@ function renderCountry() {
     return `
       <tr>
         <td><b>${channelEscape(name)}</b></td>
-        <td>
-          <a href="${channelEscape(url)}" target="_blank" rel="noopener">
-            打开频道 ↗
-          </a>
-        </td>
+        <td><a href="${channelEscape(url)}" target="_blank" rel="noopener">打开频道 ↗</a></td>
         <td>${channelEscape(followers)}</td>
       </tr>
     `;
@@ -289,12 +274,11 @@ function renderCountry() {
   document.getElementById('countryChannelRows').innerHTML =
     channelHtml || '<tr><td colspan="3">暂无频道</td></tr>';
 
-  // 5. 最近12周真实评论趋势
   const weekStarts = [];
   const today = new Date();
-
   const currentWeek = new Date(today);
   const day = currentWeek.getDay();
+
   currentWeek.setDate(currentWeek.getDate() - (day === 0 ? 6 : day - 1));
   currentWeek.setHours(0, 0, 0, 0);
 
@@ -336,21 +320,10 @@ function renderCountry() {
     options: base
   });
 
-  // 6. 品牌分析：等待品牌识别
-  document.getElementById('countryBrandBars').innerHTML =
-    '<div class="muted">待完成评论品牌识别，暂不展示统计结果。</div>';
-
-  // 7. 产品分析：等待产品识别
-  document.getElementById('countryProductBars').innerHTML =
-    '<div class="muted">待完成评论产品识别，暂不展示统计结果。</div>';
-
-  // 8. 主题分析：暂不使用演示洞察
-  document.getElementById('countryTopics').innerHTML =
-    '<div class="muted">待完成真实评论主题分析。</div>';
-
-  // 9. 长期反馈：暂不使用演示内容
-  document.getElementById('countryFeedback').innerHTML =
-    '<div class="muted">待完成真实评论分析后展示。</div>';
+  document.getElementById('countryBrandBars').innerHTML = '';
+  document.getElementById('countryProductBars').innerHTML = '';
+  document.getElementById('countryTopics').innerHTML = '';
+  document.getElementById('countryFeedback').innerHTML = '';
 }
 function renderBarList(id,arr){const sorted=[...arr].sort((a,b)=>b[1]-a[1]),max=sorted[0]?.[1]||1,total=sorted.reduce((s,x)=>s+x[1],0)||1;document.getElementById(id).innerHTML=sorted.map(x=>`<div class="barrow" style="grid-template-columns:95px 1fr 105px"><span>${x[0]}</span><div class="track"><div class="fill" style="width:${x[1]/max*100}%"></div></div><span class="data-label">${x[1].toLocaleString()} · ${(x[1]/total*100).toFixed(1)}%</span></div>`).join('');}
 const brandStats=[['Creality',4820,'↑ 16.2%'],['Bambu Lab',3960,'↑ 11.8%'],['Elegoo',1240,'↑ 8.6%'],['Anycubic',1860,'↑ 13.1%'],['Snapmaker',606,'↑ 6.4%']];
